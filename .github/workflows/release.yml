@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.git_ref }}
           fetch-depth: 0
@@ -46,7 +46,7 @@ jobs:
           elixir-version: "1.20.5"
 
       - name: Restore Mix cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             deps
@@ -96,7 +96,7 @@ jobs:
           tar -C "${release_root}" -czf manifold-edge-${RELEASE_VERSION}.tar.gz manifold_edge
 
       - name: Upload release artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: manifold-${{ inputs.version }}
           path: |
