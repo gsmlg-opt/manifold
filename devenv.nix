@@ -24,12 +24,12 @@ in
     pkg-config
     postgresql_16
     beam28Packages.elixir-ls
-  ] ++ lib.optionals stdenv.isLinux [
+  ] ++ lib.optionals stdenv.hostPlatform.isLinux [
     inotify-tools
   ];
 
   languages.elixir.enable = true;
-  languages.elixir.package = pkgs.beam28Packages.elixir;
+  languages.elixir.package = pkgs.beam28Packages.elixir_1_20;
 
   languages.javascript.enable = true;
   languages.javascript.package = pkgs.nodejs_24;

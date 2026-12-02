@@ -26,9 +26,9 @@ defmodule Manifold.Connectors.MixProject do
       {:manifold_accounts, in_umbrella: true},
       {:manifold_ingest, in_umbrella: true},
       {:manifold_mail, in_umbrella: true},
-      {:styx, "== 0.1.1"},
+      {:styx, "== 0.2.0"},
       {:saxy, "~> 1.6"},
-      {:ex_ssl, "== 0.21.16"},
+      {:ex_ssl, "== 1.0.1"},
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.3"}
     ]

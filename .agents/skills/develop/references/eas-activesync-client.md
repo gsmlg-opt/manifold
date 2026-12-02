@@ -10,7 +10,7 @@ ItemOperations, with Basic Auth over HTTPS.
 | Area | Module |
 | --- | --- |
 | HTTP/WBXML client | `Manifold.Connectors.EAS.Client` |
-| HTTP policy / TLS selection | `Manifold.Connectors.EAS.HTTPAdapter` |
+| HTTP policy / ExSSL configuration | `Manifold.Connectors.EAS.HTTPAdapter` |
 | Native HTTP execution | `Manifold.Core.HTTPClient` → `HTTP.fetch` |
 | WBXML codec | `Manifold.Connectors.EAS.WBXML` |
 | Transport behaviour | `Manifold.Connectors.EAS.Transport` |
@@ -31,12 +31,12 @@ Native parsing also handles valid 100/103 interim responses and rejects 101;
 the former custom parser rejected all informational responses.
 
 
-Locked `http_fetch` and `ex_ssl` are both 0.21.10. `HTTPAdapter` keeps EAS policy
-and calls the shared native client; Fetch owns framing and cancellation, with
-no private EAS response parser. OTP TLS remains the default; explicit account
-configuration may select ex_ssl. Requests use fresh HTTP/1 connections, HTTPS
-peer verification, raw WBXML, and no redirects or transport retries. Publication
-is tracked separately from local release-candidate acceptance.
+Locked `http_fetch` and `ex_ssl` are both 1.0.1. `HTTPAdapter` keeps EAS
+policy and calls the shared native client, which owns framing and cancellation.
+ExSSL verifies HTTPS peers and negotiates TLS 1.2 or TLS 1.3 on the default profile.
+Explicit OTP overrides fail before connecting. Requests use fresh HTTP/1
+connections and raw WBXML. Read-only commands may negotiate protocol/query
+formats after HTTP 400. State-changing commands are sent once.
 
 Timeouts accept finite non-negative milliseconds (`0` supported, `:infinity`
 rejected). Defaults are 15 seconds for connect and 60 seconds for the complete

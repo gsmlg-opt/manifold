@@ -1,19 +1,19 @@
 # Explicit outbound TLS backends
 
 - Contract and operator configuration: `docs/TLS_BACKENDS.md`.
-- Selection and opaque dispatch: `Manifold.Connectors.TLS`; OTP default,
+- Selection and opaque dispatch: `Manifold.Connectors.TLS`; OTP default for IMAP and SMTP,
   `:tls_backends` account UUID map or explicit connection `:tls` settings.
 - Direct TLS/STARTTLS: `IMAP.Client` and `SMTP.Client`; reject parser-buffer
   plaintext before upgrade. Never retry or fall back after TLS failure.
 - SMTP account routing: `Manifold.Outbound.Provider.SMTP.connection_settings/1`
   carries the checked-out method's account UUID into the connector.
 - EAS: `EAS.Client` and the `EAS.HTTPAdapter` policy boundary call the shared
-  `Manifold.Core.HTTPClient` and native `HTTP.fetch` with explicit TLS selection.
+  `Manifold.Core.HTTPClient` and native `HTTP.fetch` over ExSSL. Explicit OTP overrides fail before network activity.
   HTTP/1.1 only, fresh verified connection, no pooling, redirects or retries.
 - DAV: `DAV.Transport` also calls the shared native client, preserving extension
   methods, raw XML and trailer metadata. The former Mint adapter is removed.
-- Current HTTP dependencies are locked Hex `http_fetch == 0.21.10` and
-  `ex_ssl == 0.21.10`. EAS timeouts are finite non-negative milliseconds (`0`
+- Current HTTP dependencies are locked Hex `http_fetch == 1.0.1` and
+  `ex_ssl == 1.0.1`. EAS timeouts are finite non-negative milliseconds (`0`
   supported, `:infinity` rejected); its total request deadline includes connect.
   Native Fetch owns framing: chunk-size lines are bounded at 8 KiB, trailers at
   64 KiB/128 fields. EAS additionally caps combined response headers/trailers

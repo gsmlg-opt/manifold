@@ -275,7 +275,7 @@ defmodule Manifold.Connectors.ProviderSettings do
       {:error, database_error()}
 
     error in ArgumentError ->
-      if dead_dynamic_repo_error?(error, __STACKTRACE__) do
+      if dead_dynamic_repo_error?(__STACKTRACE__) do
         {:error, database_error()}
       else
         reraise(error, __STACKTRACE__)
@@ -668,14 +668,12 @@ defmodule Manifold.Connectors.ProviderSettings do
     )
   end
 
-  defp dead_dynamic_repo_error?(%ArgumentError{}, stacktrace) do
+  defp dead_dynamic_repo_error?(stacktrace) do
     case Repo.get_dynamic_repo() do
       repo when is_pid(repo) -> not Process.alive?(repo) and dead_repo_stacktrace?(stacktrace)
       _repo -> false
     end
   end
-
-  defp dead_dynamic_repo_error?(_error, _stacktrace), do: false
 
   defp dead_repo_stacktrace?([
          {:ets, :lookup_element, [Ecto.Repo.Registry, _repo, 4], _ets_metadata},

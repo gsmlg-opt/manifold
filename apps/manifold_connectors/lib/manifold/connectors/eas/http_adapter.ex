@@ -25,7 +25,7 @@ defmodule Manifold.Connectors.EAS.HTTPAdapter do
   def validate_options(options, %TLS.Config{backend: :ex_ssl, options: tls_options}) do
     with true <- Keyword.keyword?(options),
          true <- unique_keys?(options),
-         true <- Enum.all?(Keyword.keys(options), &(&1 in @supported_options)),
+         true <- Enum.all?(options, &supported_option?/1),
          {:ok, false} <- Keyword.fetch(options, :decode_body),
          true <- Keyword.get(options, :compressed, false) == false,
          true <- Keyword.get(options, :user_agent, "") |> is_binary(),
@@ -38,11 +38,20 @@ defmodule Manifold.Connectors.EAS.HTTPAdapter do
     end
   end
 
-  def validate_options(_options, %TLS.Config{backend: :otp}), do: :ok
+  def validate_options(_options, %TLS.Config{backend: :otp}),
+    do: {:error, :unsupported_tls_backend}
+
+  if Mix.env() == :test do
+    defp supported_option?({:plug, {HTTPClient.Test, _name}}), do: true
+  end
+
+  defp supported_option?({key, _value}), do: key in @supported_options
 
   @spec request(keyword(), TLS.Config.t()) ::
           {:ok, %HTTPClient.Response{}} | {:error, Exception.t()}
-  def request(options, %TLS.Config{} = config) do
+  def request(_options, %TLS.Config{backend: :otp}), do: error(:unsupported_tls_backend)
+
+  def request(options, %TLS.Config{backend: :ex_ssl} = config) do
     with :ok <- validate_request_policy(options, config),
          :ok <- validate_options(options, config),
          {:ok, endpoint} <- validate_endpoint(options |> Keyword.fetch!(:url) |> URI.parse()),
@@ -57,9 +66,7 @@ defmodule Manifold.Connectors.EAS.HTTPAdapter do
           server_name_indication: String.to_charlist(endpoint.host),
           customize_hostname_check: [
             match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
-          ],
-          versions:
-            if(config.backend == :ex_ssl, do: [:"tlsv1.3"], else: [:"tlsv1.3", :"tlsv1.2"])
+          ]
         ]
         |> Keyword.merge(config.options)
         |> Keyword.put(:verify, :verify_peer)
@@ -71,7 +78,6 @@ defmodule Manifold.Connectors.EAS.HTTPAdapter do
         decode_body: false,
         retry: false,
         redirect: false,
-        tls_backend: if(config.backend == :ex_ssl, do: :ex_ssl, else: :ssl),
         ssl: ssl,
         max_body_bytes: @max_body_bytes,
         max_header_bytes: @max_header_bytes,
@@ -96,10 +102,6 @@ defmodule Manifold.Connectors.EAS.HTTPAdapter do
     else
       _ -> {:error, :unsafe_request_policy}
     end
-  end
-
-  defp validate_request_policy(options, %TLS.Config{backend: :otp}) do
-    if Keyword.keyword?(options), do: :ok, else: {:error, :invalid_http_request}
   end
 
   defp normalize_timeout({:error, %TransportError{reason: reason} = error})

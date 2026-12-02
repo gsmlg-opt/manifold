@@ -523,9 +523,7 @@ defmodule Manifold.Connectors.SMTP.ClientSubmissionTest do
         replies: ["250-continuing\r\n", "250 done\r\n"]
       )
 
-    conn =
-      %Client{socket: {:adapter, ScriptedSocket, socket}, buffer: ""}
-      |> Map.put(:reply_timeout_ms, 6)
+    conn = %Client{socket: {:adapter, ScriptedSocket, socket}, buffer: "", reply_timeout_ms: 6}
 
     assert {:error, %Error{class: :temporary, code: :timeout}} =
              Client.submit(conn, @submission)

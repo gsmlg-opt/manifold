@@ -1,10 +1,11 @@
-# Opt-in TLS client backends
+# Outbound TLS clients
 
-Manifold defaults to OTP `:ssl`. The experimental ex_ssl backend is limited to
-outbound IMAP, SMTP submission and EAS HTTP/1.1 requests. It is an OTP-compatible
-client API for an implemented subset, not a universal SSL replacement.
+Business HTTPS, including EAS, uses ExSSL through Fetch 1.0. IMAP and SMTP
+submission default to OTP `:ssl` and can select ExSSL per account or connection.
+An explicit EAS `backend: :otp` override fails before connecting. Remove that
+override or select `:ex_ssl` to migrate the account.
 
-## Revisions and acceptance contract
+## Historical 0.21 migration
 
 The consumer baseline is `c21ea5d4e41b367bf2fa0b94dea54552cfa60af6`. The ex_ssl
 baseline was `04180a504c55c65d4f339d459e011e2e2307bc49`; the authenticated client
@@ -21,12 +22,14 @@ separately from this local acceptance evidence.
 Library and consumer changes are reviewed separately. The release candidate
 does not change production TLS backend configuration.
 
+## Current transport contract
+
 | Consumer | Audited contract | Backend boundary |
 | --- | --- | --- |
 | IMAP | Host and existing-socket connect; send, raw recv length 0 (30 seconds), close. Binary/passive/raw, verify_peer, system cacerts, DNS SNI and HTTPS hostname match function. | `IMAP.Client` resolves TLS configuration before connecting; direct TLS and STARTTLS retain a backend-tagged handle. |
 | SMTP submission | Same TLS calls/options; connect 15 seconds, remaining monotonic reply deadline; EHLO/STARTTLS/220/re-EHLO, AUTH, envelope, DATA and QUIT. | `SMTP.Client` uses the same handle boundary. Checked-out submission account identity selects the backend. Definite versus uncertain DATA outcomes remain unchanged. |
-| EAS | OPTIONS/POST, URL/query, Basic auth headers, cookies, binary WBXML and response headers/body; connect 15 seconds, total request 60 seconds; HTTP/1 only, compression disabled. | `EAS.HTTPAdapter` validates application policy and calls the shared native Fetch client with explicit OTP or ex_ssl selection. |
-| Other business HTTP | DAV extension methods/raw XML, cloud HTTP, Gmail/Microsoft Graph HTTP, Resend and connector requests. | Shared native Fetch client; existing default OTP TLS. DAV uses bounded responses and one total deadline, preserving trailer metadata. |
+| EAS | OPTIONS/POST, URL/query, Basic auth headers, cookies, binary WBXML and response headers/body; connect 15 seconds, total request 60 seconds; HTTP/1 only, compression disabled. | `EAS.HTTPAdapter` validates application policy and calls the shared native Fetch client using ExSSL. |
+| Other business HTTP | DAV extension methods/raw XML, cloud HTTP, Gmail/Microsoft Graph HTTP, Resend and connector requests. | Shared native Fetch client using ExSSL. DAV uses bounded responses and one total deadline, preserving trailer metadata. |
 | Server/database consumers | Inbound SMTP, Phoenix/server TLS and database TLS. | Existing implementation and configuration. |
 
 ## Enable a controlled account
@@ -39,9 +42,9 @@ config :manifold_connectors, :tls_backends, %{
 }
 ```
 
-Only new IMAP, SMTP submission and EAS connections for that account select
-ex_ssl. Account settings and passwords do not need a schema migration. A low-level
-client call can explicitly supply the same setting in its settings map:
+New IMAP and SMTP submission connections for that account select ExSSL.
+An EAS connection already uses ExSSL. A low-level client call can explicitly
+supply the same setting in its settings map:
 
 ```elixir
 settings = Map.put(settings, :tls, backend: :ex_ssl)
@@ -51,7 +54,7 @@ An explicit connection setting takes precedence over the account map. Unknown
 backends/options are rejected. There is no automatic fallback to OTP after a
 connection, protocol or certificate failure, and no automatic replay of writes.
 
-To return to OTP, remove the account entry or set `[backend: :otp]`, and establish
+For IMAP and SMTP, remove the account entry or set `[backend: :otp]` to select OTP on
 new connections. Existing handles retain the backend chosen when they connected.
 No global replacement of Erlang's `:ssl` module takes place.
 
@@ -78,10 +81,9 @@ They never change trust or reference identity. An IP connection to a DNS-named
 service must keep its intended DNS identity in SNI. EAS profiles may omit ALPN or
 offer only `http/1.1`; `h2` is rejected.
 
-The library supports TLS 1.3 only, binary passive raw sockets, mandatory peer
-verification, RSA-PSS RSAE and ECDSA P-256 server authentication, X25519/P-256,
-and the TLS 1.3 AES-GCM/ChaCha20-Poly1305 suites available in OTP crypto.
-It rejects unsupported options rather than accepting them silently.
+ExSSL HTTPS offers TLS 1.3 and TLS 1.2 by default. A concrete ClientHello
+profile supplies its own versions. Connections verify peer trust and hostname
+and reject unsupported TLS options.
 
 ## STARTTLS and resource handling
 

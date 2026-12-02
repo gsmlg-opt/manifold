@@ -1,6 +1,5 @@
 defmodule ManifoldWeb.AccountLive.ICloudComponent do
-  use Phoenix.LiveComponent
-  use ManifoldWeb, :html
+  use ManifoldWeb, :live_component
 
   alias Manifold.Connectors.ICloud
   alias ManifoldWeb.Formatting

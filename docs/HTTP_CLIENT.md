@@ -1,6 +1,6 @@
 # Business HTTP clients
 
-Business consumers use native Hex `http_fetch 0.21.16` through
+Business consumers use native Hex `http_fetch 1.0.1` through
 `Manifold.Core.HTTPClient`. Gmail/Graph connector and OAuth requests,
 Gmail/Graph/Resend submission, signed cloud ingress, DAV and EAS use this shared
 client. The initial 2026-10-15 migration for the v0.6.4 release candidate was
@@ -14,7 +14,7 @@ updates dependencies without changing client or provider policies.
 | Outbound Gmail/Graph/Resend | Native Fetch | Credentialed sending and delivery remain separate |
 | Cloud.Client | Native Fetch, lazy raw delivery stream | Real deployed edge acceptance remains separate |
 | DAV / iCloud | Native Fetch; obsolete MintAdapter removed | Credentialed Apple acceptance remains separate |
-| EAS | Native Fetch, explicit TLS backend | Credentialed provider staging remains separate |
+| EAS | Native Fetch over ExSSL | Credentialed provider staging remains separate |
 
 Upstream [#114](https://github.com/gsmlg-dev/http_fetch/issues/114),
 [#115](https://github.com/gsmlg-dev/http_fetch/issues/115) and
@@ -37,9 +37,12 @@ network activity. Existing `:req_options` configuration containers remain, with
 Fetch-compatible options and the new test-only injection seam.
 
 All requests use fresh HTTP/1 connections, manual redirects, disabled Fetch
-telemetry and no automatic transport replay. OTP TLS remains default; explicitly
-selected ex_ssl does not fall back on failure. Provider admission, cooldown,
+telemetry and no automatic transport replay. Fetch uses ExSSL for HTTPS and
+accepts peer trust and hostname options through `ssl:`. The former
+`tls_backend` option fails before transmission. Provider admission, cooldown,
 Retry-After, idempotency and submission policy remain in their owning modules.
+[Upstream API change](https://github.com/gsmlg-dev/http_fetch/commit/c7fada834df99a33813497878e7eed16da45f90a).
+
 Errors use constant safe messages and normalized reasons, without credentials,
 request headers or URLs. A timeout with no proof of pre-transmission remains an
 uncertain submission, including a native DNS deadline.
@@ -59,9 +62,8 @@ total request deadline release the stream. Cloud cancels rejected status bodies
 before returning its classified error. Raw streaming allows an unbounded response
 at this boundary; downstream ingestion enforces spool constraints.
 
-Cleanup uses Fetch's logical request-completion barrier when supported. ex_ssl
-uses stream termination because that barrier is unsupported for its backend.
-Neither signal certifies native memory reclamation.
+Cleanup uses Fetch's logical request-completion barrier for TCP and ExSSL
+HTTPS. The barrier confirms termination of the request's tracked resources.
 
 ## DAV and EAS policy
 
@@ -70,8 +72,10 @@ case), Basic credentials, redirect refusal, an 8 MiB body cap and a 15-second
 total deadline. Initial headers and trailers share a 64 KiB / 1,000-field cap;
 trailing ETags remain visible in the returned header map.
 
-EAS retains HTTPS, forced peer verification, explicit backend/profile selection,
-OPTIONS/POST, Basic credentials/cookies, raw WBXML and no replay/fallback. Its
+EAS uses verified HTTPS through ExSSL, with OPTIONS/POST, Basic credentials,
+cookies and raw WBXML. Remove existing EAS `backend: :otp` overrides or change
+them to `:ex_ssl`. Read-only requests can still negotiate protocol/query formats.
+State-changing commands are sent once. The
 request body is capped at 64 MiB; the final serialized request head and combined
 response headers/trailers are capped at 64 KiB / 200 fields. Nonidentity content
 encoding and oversized declared response lengths are rejected before body reads.

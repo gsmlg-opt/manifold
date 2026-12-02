@@ -1,9 +1,9 @@
 {
-  "name": "manifold_web",
-  "private": true,
   "dependencies": {
-    "@duskmoon-dev/core": "2.0.0-rc.2",
-    "duskmoon_phoenix": "2.0.0-rc.2"
+    "@duskmoon-dev/core": "2.5.2",
+    "duskmoon_phoenix": "2.5.2"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "name": "manifold_web",
+  "private": true
 }

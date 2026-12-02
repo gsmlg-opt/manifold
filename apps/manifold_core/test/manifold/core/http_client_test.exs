@@ -492,7 +492,6 @@ defmodule Manifold.Core.HTTPClientTest do
       assert {:ok, %Response{body: body}} =
                HTTPClient.request(
                  url: "https://localhost:#{port}/tls",
-                 tls_backend: :ex_ssl,
                  ssl: [cacerts: [der]],
                  decode_body: false,
                  stream_response: mode == :cancel,
@@ -510,6 +509,11 @@ defmodule Manifold.Core.HTTPClientTest do
 
       Task.await(task, 5_000)
     end
+  end
+
+  test "rejects the removed HTTPS backend option before transmission" do
+    assert {:error, %TransportError{reason: :invalid_options, phase: :pre_transmission}} =
+             HTTPClient.request(url: "https://localhost:1/", tls_backend: :ssl)
   end
 
   test "ordinary gzip JSON is decoded with raw byte accounting" do

@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 
-ARG ELIXIR_VERSION=1.18.4
-ARG OTP_VERSION=28.2
-ARG DEBIAN_VERSION=trixie-20260610-slim
+ARG ELIXIR_VERSION=1.20.5
+ARG OTP_VERSION=28.5.0.9
+# Duskmoon Vize's published Linux GNU NIF requires glibc 2.43.
+ARG UBUNTU_VERSION=resolute-20261105.1
 
-ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
+ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-ubuntu-${UBUNTU_VERSION}"
+ARG RUNNER_IMAGE="ubuntu:${UBUNTU_VERSION}"
 
 FROM ${BUILDER_IMAGE} AS builder
 
@@ -75,6 +76,7 @@ RUN apt-get update -y \
     openssl \
     tini \
   && rm -rf /var/lib/apt/lists/* \
+  && if ubuntu_uid=$(id -u ubuntu 2>/dev/null) && [ "$ubuntu_uid" = 1000 ]; then userdel --remove ubuntu; fi \
   && useradd --create-home --shell /bin/bash --uid 1000 app
 
 WORKDIR /app

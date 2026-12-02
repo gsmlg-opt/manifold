@@ -199,9 +199,8 @@ defmodule Manifold.Connectors.EAS.HTTPAdapterTest do
     assert :ok = TLSPeer.stop(peer)
   end
 
-  for backend <- [:otp, :ex_ssl], version <- ["0.9", "2.0"] do
-    test "#{backend} HTTP/1 transport rejects an HTTP/#{version} textual response status line" do
-      backend = unquote(backend)
+  for version <- ["0.9", "2.0"] do
+    test "ExSSL HTTP/1 transport rejects an HTTP/#{version} textual response status line" do
       version = unquote(version)
       existing_connections = connection_pids()
 
@@ -212,7 +211,7 @@ defmodule Manifold.Connectors.EAS.HTTPAdapterTest do
           :ok = :ssl.close(socket)
         end)
 
-      config = %{tls_config(TLSPeer.client_options()) | backend: backend}
+      config = tls_config(TLSPeer.client_options())
 
       try do
         assert {:error, %TransportError{reason: :invalid_status_line}} =
@@ -222,6 +221,42 @@ defmodule Manifold.Connectors.EAS.HTTPAdapterTest do
         assert_no_new_connections(existing_connections)
       end
     end
+  end
+
+  test "EAS defaults to ExSSL and negotiates with a TLS 1.2 server" do
+    {:ok, peer} =
+      TLSPeer.start(
+        fn socket ->
+          assert {:ok, %{method: "OPTIONS"}} = recv_request(socket)
+          :ok = :ssl.send(socket, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+          :ok = :ssl.close(socket)
+        end,
+        ssl_options: [versions: [:"tlsv1.2"]]
+      )
+
+    assert {:ok, %{tls_config: %TLS.Config{backend: :ex_ssl}}} =
+             Client.connect(
+               Map.put(settings(peer.port), :tls,
+                 options: Keyword.delete(tls_overrides(), :versions)
+               )
+             )
+
+    assert :ok = TLSPeer.stop(peer)
+  end
+
+  test "an explicit OTP backend is rejected before opening an EAS connection" do
+    {listener, port} = tcp_listener()
+    on_exit(fn -> :gen_tcp.close(listener) end)
+
+    assert {:error, %{code: :invalid_eas_settings, message: message}} =
+             Client.connect(Map.put(settings(port), :tls, backend: :otp))
+
+    assert message =~ "requires ExSSL"
+
+    assert {:error, %TransportError{reason: :unsupported_tls_backend, phase: :pre_transmission}} =
+             HTTPAdapter.request(adapter_request(port), %TLS.Config{backend: :otp})
+
+    assert {:error, :timeout} = :gen_tcp.accept(listener, 25)
   end
 
   test "malformed or oversized response framing fails and releases each connection" do

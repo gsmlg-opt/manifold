@@ -1,8 +1,8 @@
 defmodule Manifold.Connectors.TLS do
   @moduledoc """
-  Explicit TLS selection for outbound IMAP, SMTP submission and EAS.
+  Explicit TLS selection for outbound IMAP and SMTP submission. EAS uses ExSSL.
 
-  OTP is the default. A connection's `:tls` setting overrides the account entry
+  OTP is the default for IMAP and SMTP. A connection's `:tls` setting overrides the account entry
   in `:manifold_connectors, :tls_backends`. Selection is stored in the returned
   opaque socket and never changed by send/receive/close. There is no fallback.
   """
@@ -33,15 +33,17 @@ defmodule Manifold.Connectors.TLS do
   ]
   @write_chunk_bytes 1_048_576
 
-  @spec config(map()) :: {:ok, Config.t()} | {:error, {:options, atom()}}
-  def config(settings) when is_map(settings) do
+  @spec config(map(), :otp | :ex_ssl) :: {:ok, Config.t()} | {:error, {:options, atom()}}
+  def config(settings, default_backend \\ :otp)
+
+  def config(settings, default_backend) when is_map(settings) do
     accounts = Application.get_env(:manifold_connectors, :tls_backends, %{})
 
     with true <- is_map(accounts),
          selected <- Map.get(settings, :tls, Map.get(accounts, settings[:account_id], [])),
          true <- unique_keyword?(selected),
          true <- Enum.all?(Keyword.keys(selected), &(&1 in [:backend, :options])),
-         backend <- Keyword.get(selected, :backend, :otp),
+         backend <- Keyword.get(selected, :backend, default_backend),
          true <- backend in [:otp, :ex_ssl],
          options <- Keyword.get(selected, :options, []),
          true <- unique_keyword?(options),
@@ -53,7 +55,7 @@ defmodule Manifold.Connectors.TLS do
     end
   end
 
-  def config(_), do: {:error, {:options, :invalid_tls_backend_configuration}}
+  def config(_, _), do: {:error, {:options, :invalid_tls_backend_configuration}}
 
   @spec connect(term(), :inet.port_number(), list(), timeout(), Config.t()) ::
           {:ok, Socket.t()} | {:error, term()}

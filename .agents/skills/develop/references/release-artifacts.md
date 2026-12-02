@@ -24,8 +24,8 @@ build; dependency sources and TLS verification are unchanged.
 The helper currently covers RRule, MDEx Native, DuskMoon OXC/Oxide/Vize/
 QuickBEAM and lazy_html. Package upgrades must retain their shipped checksum
 format and release URL contracts or update this explicit inventory. The helper
-rejects other runner platforms. Docker builds retain their existing OTP 28.2
-base and do not require this workflow-specific cache step.
+rejects other runner platforms. The Docker builder used OTP 28.2 when the
+GitHub Actions cache step was introduced.
 
 Validation evidence lives under root `tmp/release-v0.6.9/nif-prefetch/`: empty
 cache downloads of 15 real archives, rejection of absent manifests/targets,

@@ -105,9 +105,6 @@ defmodule Manifold.Connectors.DAV.Document do
 
       result = render(lines)
       with {:ok, _} <- VCard.parse(result), do: {:ok, result}
-    else
-      false -> {:error, :invalid_document}
-      {:error, _} = error -> error
     end
   rescue
     _ -> {:error, :invalid_document}

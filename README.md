@@ -96,10 +96,9 @@ authorized send uses direct MIME Graph `sendMail`.
 
 ## External Mailbox Connectors
 
-An experimental ex_ssl TLS 1.3 backend can be selected explicitly for controlled
-IMAP, SMTP submission and EAS connections. OTP remains the default. See
-[TLS backend scope, configuration and validation](docs/TLS_BACKENDS.md) before
-enabling an account; backend selection never falls back after a security failure.
+EAS and other business HTTPS connections use ExSSL. IMAP and SMTP submission
+default to OTP TLS and can select ExSSL per account. See the transport scope and
+configuration. [TLS backends](docs/TLS_BACKENDS.md)
 
 Milestone 6 imports provider-hosted mail into an existing local Manifold
 mailbox. It does not make Gmail or Microsoft 365 the metadata source of truth

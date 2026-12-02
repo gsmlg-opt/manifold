@@ -1954,15 +1954,15 @@ Milestone 6 scope; JMAP remains a future extension point.
 ### Explicit outbound TLS backend
 
 `Manifold.Connectors.TLS` owns backend selection for outbound IMAP, authenticated
-SMTP submission and EAS. OTP is the default; account-scoped operator configuration
-or an explicit connection setting can select ex_ssl. The opaque handle records
+SMTP submission. OTP is the default. Account-scoped operator configuration
+or an explicit connection setting can select ExSSL. The opaque handle records
 the backend so all later operations dispatch consistently. Selection never
 triggers fallback or replay after a failure. STARTTLS requires a completely
 consumed positive response and rejects unexpected buffered plaintext.
 
 Business HTTP consumers use native `http_fetch` through
-`Manifold.Core.HTTPClient` with fresh HTTP/1 connections and no redirects or
-transport replay. EAS.HTTPAdapter keeps request/TLS policy while native Fetch
+`Manifold.Core.HTTPClient` with fresh HTTP/1 connections, ExSSL HTTPS,
+and no redirects or transport replay. EAS.HTTPAdapter keeps request/TLS policy while native Fetch
 owns response framing. EAS preserves verified peer identity, WBXML and bounded
 request/response data. Published 0.21.10 fixes upstream #121 response-version
 admission; #114/#115 DAV method/framing fixes are also included. See

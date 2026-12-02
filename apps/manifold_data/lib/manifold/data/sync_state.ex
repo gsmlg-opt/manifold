@@ -167,14 +167,10 @@ defmodule Manifold.Data.SyncState do
       true ->
         connection = Repo.get!(ICloudConnection, collection.connection_id)
         # Do not upload into another Account's destination.
-        if connection.account_id != account_id or is_nil(account_id) do
-          if record.collection_id do
-            bind_import(record, collection, kind, account_id, preference, operation)
-          else
-            record
-          end
-        else
+        if connection.account_id == account_id and not is_nil(account_id) do
           bind_import(record, collection, kind, account_id, preference, operation)
+        else
+          record
         end
     end
   end

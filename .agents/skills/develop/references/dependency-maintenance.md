@@ -1,5 +1,25 @@
 # Hex and npm dependency maintenance
 
+## Dependency refresh (2026-12-03)
+
+- Fetch, ExSSL and their HTTP/TLS/QUIC packages use 1.0.1, with Gaoxy
+  0.16.8 and Duskmoon Bundler 10.1.16. Fetch removed `tls_backend` and uses
+  ExSSL for all HTTPS, including EAS. Keep the exact Fetch and ExSSL pins
+  aligned. Account-level OTP overrides are supported for IMAP and SMTP.
+- Gaoxy 0.16.6 allows Plug 1.20.4, which fixes CVE-2026-120287. The older
+  maintenance-line constraint is tracked separately. [Gaoxy #30](https://github.com/gsmlg-dev/gaoxy/issues/30)
+- Keep Hex and npm `duskmoon_phoenix` and npm `@duskmoon-dev/core` on the same
+  Duskmoon Web release, currently 2.5.2. The npm workspace also pins Marked
+  18.4.0 and Tailwind CSS 4.3.5. Preserve the `x-npm-ex` registry policy when
+  regenerating `package-lock.json`. Run `mix npm.check-updates -w -u` to update
+  the manifests, then `mix npm.install` to refresh the workspace lock.
+- The storage and mail owners use Styx 0.2.0, Postgrex 0.23.0, and Codepagex 0.3.0.
+  Use the job storage, migration, mail charset, and real transport tests to
+  validate changes to these packages and the HTTP/TLS cohort.
+- Devenv, CI, and Docker use Elixir 1.20.5 on OTP 28. The Docker builder and
+  runner use Ubuntu 26.04 because the published Vize GNU NIF requires glibc
+  2.43. The local and CI databases use PostgreSQL 16.
+
 ## Duskmoon Web 2.0 RC migration (2026-11-21)
 
 - Duskmoon Phoenix and Core now come from the

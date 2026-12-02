@@ -6,13 +6,13 @@ defmodule Manifold.Connectors.SMTP.Client do
   alias Manifold.Connectors.Provider.Error
   alias Manifold.Connectors.TLS
 
-  defstruct [:socket, :buffer]
-
   @connect_timeout 15_000
   @recv_timeout 30_000
   @max_reply_line_bytes 512
   @max_reply_lines 100
   @max_reply_bytes 16_384
+
+  defstruct [:socket, :buffer, reply_timeout_ms: @recv_timeout]
 
   # An in-memory adapter exercises a complete authenticated session without
   # adding a plaintext network mode or weakening TLS verification.
@@ -512,7 +512,7 @@ defmodule Manifold.Connectors.SMTP.Client do
   end
 
   defp recv_reply(%__MODULE__{} = conn) do
-    timeout = Map.get(conn, :reply_timeout_ms, @recv_timeout)
+    timeout = conn.reply_timeout_ms
     deadline = System.monotonic_time(:millisecond) + timeout
     recv_reply(conn, [], nil, 0, 0, deadline)
   end

@@ -538,23 +538,20 @@ defmodule Manifold.Connectors.EAS.Client do
                 {:ok, conn, root}
 
               {:error, _} ->
-                {:error, invalid_wbxml_error(conn, cmd, resp_body)}
+                {:error, invalid_wbxml_error(cmd)}
             end
 
           resp_body == <<>> ->
             # Empty success body (rare).
             {:ok, conn, {0, "Sync", []}}
 
-          match?(%TLS.Config{backend: :ex_ssl}, conn.tls_config) ->
-            {:error, invalid_response_type_error(cmd)}
-
           true ->
-            {:ok, conn, {0, "Sync", []}}
+            {:error, invalid_response_type_error(cmd)}
         end
 
       {:ok, %{status: 400, body: resp_body}} ->
         cond do
-          not protocol_fallback_allowed?(conn, request_kind) ->
+          request_kind == :state_changing ->
             {:error, http_error(conn, cmd, 400, resp_body)}
 
           remaining != [] and not gateway_html_400?(resp_body) ->
@@ -597,14 +594,6 @@ defmodule Manifold.Connectors.EAS.Client do
     end
   end
 
-  defp protocol_fallback_allowed?(
-         %{tls_config: %TLS.Config{backend: :ex_ssl}},
-         :state_changing
-       ),
-       do: false
-
-  defp protocol_fallback_allowed?(_conn, _request_kind), do: true
-
   defp http_request(conn, opts) do
     options =
       [
@@ -630,14 +619,8 @@ defmodule Manifold.Connectors.EAS.Client do
         {:error, connect_failed_error(reason)}
     end
   rescue
-    e in [ArgumentError, ErlangError, RuntimeError] ->
-      reason =
-        case conn.tls_config do
-          %TLS.Config{backend: :ex_ssl} -> :invalid_ex_ssl_http_request
-          _ -> e
-        end
-
-      {:error, connect_failed_error(reason)}
+    _ in [ArgumentError, ErlangError, RuntimeError] ->
+      {:error, connect_failed_error(:invalid_ex_ssl_http_request)}
   end
 
   @doc false
@@ -731,31 +714,12 @@ defmodule Manifold.Connectors.EAS.Client do
     end
   end
 
-  defp invalid_wbxml_error(%{tls_config: %TLS.Config{backend: :ex_ssl}}, cmd, _body) do
+  defp invalid_wbxml_error(cmd) do
     %Error{
       class: :temporary,
       code: :invalid_response,
       message: "EAS #{cmd} returned invalid WBXML"
     }
-  end
-
-  defp invalid_wbxml_error(_conn, cmd, body) when is_binary(body) do
-    trimmed = String.trim_leading(body)
-    snippet = body_snippet(body)
-
-    message =
-      cond do
-        String.starts_with?(trimmed, "<") or String.starts_with?(trimmed, "<!") ->
-          "EAS #{cmd} returned HTML/XML instead of WBXML (check host/path/auth; use an app password if required)"
-
-        match?(<<0x03, _::binary>>, body) ->
-          "EAS #{cmd} returned WBXML that could not be parsed"
-
-        true ->
-          "EAS #{cmd} returned a non-WBXML body (#{snippet})"
-      end
-
-    %Error{class: :temporary, code: :invalid_response, message: message}
   end
 
   defp invalid_response_type_error(cmd) do
@@ -766,32 +730,16 @@ defmodule Manifold.Connectors.EAS.Client do
     }
   end
 
-  defp http_error(%{tls_config: %TLS.Config{backend: :ex_ssl}}, cmd, status, _body) do
-    %Error{
-      class: :temporary,
-      code: :http_error,
-      message: "EAS #{cmd} failed with HTTP #{status}"
-    }
-  end
-
-  defp http_error(%__MODULE__{} = conn, cmd, status, body) do
-    http_error(cmd, status, body, conn.settings.host)
-  end
-
-  defp http_error(cmd, status, body, host) do
+  defp http_error(conn, cmd, status, body) do
     detail =
-      cond do
-        gateway_html_400?(body) and status == 400 and qq_exmail_host?(host) ->
-          " — QQ Exmail ActiveSync rejected this non-mobile client (HTML 400). Their EAS gateway allowlists phone Mail apps; server-side importers should use IMAP (imap.exmail.qq.com:993) instead"
-
-        gateway_html_400?(body) and status == 400 ->
-          " — gateway rejected the ActiveSync request (HTML 400). Tried protocol/query fallbacks. Confirm Exchange ActiveSync is enabled for the mailbox and use an app/authorization password"
-
-        is_binary(body) and String.trim(body) != "" ->
-          " - #{body_snippet(body)}"
-
-        true ->
-          ""
+      if status == 400 and gateway_html_400?(body) do
+        if qq_exmail_host?(conn.settings.host) do
+          " — QQ Exmail gateway rejected the ActiveSync request (HTML 400). Check whether ActiveSync is enabled for this account"
+        else
+          " — gateway rejected the ActiveSync request (HTML 400). Confirm Exchange ActiveSync is enabled for the mailbox"
+        end
+      else
+        ""
       end
 
     %Error{
@@ -807,15 +755,6 @@ defmodule Manifold.Connectors.EAS.Client do
   end
 
   defp gateway_html_400?(_), do: false
-
-  defp body_snippet(body) when is_binary(body) and body != "" do
-    body
-    |> String.replace(~r/\s+/, " ")
-    |> String.trim()
-    |> String.slice(0, 120)
-  end
-
-  defp body_snippet(_), do: ""
 
   defp base_url(settings) do
     path =
@@ -1257,9 +1196,17 @@ defmodule Manifold.Connectors.EAS.Client do
   end
 
   defp tls_config(settings) do
-    case TLS.config(settings) do
-      {:ok, config} ->
+    case TLS.config(settings, :ex_ssl) do
+      {:ok, %TLS.Config{backend: :ex_ssl} = config} ->
         {:ok, config}
+
+      {:ok, %TLS.Config{backend: :otp}} ->
+        {:error,
+         %Error{
+           class: :permanent,
+           code: :invalid_eas_settings,
+           message: "EAS HTTPS requires ExSSL. Remove the OTP TLS override or select ExSSL"
+         }}
 
       {:error, _reason} ->
         {:error,

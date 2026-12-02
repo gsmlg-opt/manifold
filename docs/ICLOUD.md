@@ -111,7 +111,7 @@ throttling and other transport errors do not switch regions. Calendar discovery
 excludes collections that explicitly advertise no `VEVENT` support, such as
 iCloud Reminders (`VTODO`). Unknown capability sets retain normal validation.
 DAV uses `Manifold.Core.HTTPClient` and the native `http_fetch` HTTP/1 transport
-with bounded headers/bodies, TLS peer/hostname verification and OTP TLS by default.
+with bounded headers and bodies and ExSSL peer and hostname verification.
 HTTP telemetry is disabled; writes never automatically redirect or replay.
 Unsupported editing and missing strong ETags retain local work instead of overwriting.
 

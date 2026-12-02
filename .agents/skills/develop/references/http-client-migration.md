@@ -1,6 +1,14 @@
 # HTTP client migration
 
-## Current implementation — 2026-10-22
+## Fetch 1.0 — 2026-11-27
+
+Fetch 1.0.0 uses ExSSL for all HTTPS. The shared client's sole TLS input
+is `ssl:`. Its HTTP/1 requests use Fetch's completion barrier for TCP and
+HTTPS. EAS rejects explicit OTP configuration before connecting and keeps
+protocol/query negotiation to read-only requests. OTP remains selectable for
+IMAP and SMTP. See [upgrade details](dependency-maintenance.md).
+
+## Historical implementation — 2026-10-22
 
 Status: Gmail/Graph connector/OAuth, Gmail/Graph/Resend outbound, Cloud and DAV
 and EAS use native Fetch. The original v0.6.4 migration was developed in

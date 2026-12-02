@@ -11,7 +11,7 @@ defmodule Manifold.Core.HTTPClient do
   """
   alias __MODULE__.{Response, TransportError}
 
-  @options ~w(method url headers body json form params auth user_agent decode_body compressed retry redirect receive_timeout connect_options pool_timeout tls_backend ssl plug max_body_bytes retain_body_bytes stream_response max_header_bytes max_header_count require_identity_encoding)a
+  @options ~w(method url headers body json form params auth user_agent decode_body compressed retry redirect receive_timeout connect_options pool_timeout ssl plug max_body_bytes retain_body_bytes stream_response max_header_bytes max_header_count require_identity_encoding)a
   @default_limit 64 * 1024 * 1024
 
   @doc "Cancels an unconsumed or partially consumed streamed response."
@@ -73,7 +73,6 @@ defmodule Manifold.Core.HTTPClient do
         is_boolean(Keyword.get(options, :decode_body, true)) and
         is_boolean(Keyword.get(options, :stream_response, false)) and
         is_boolean(Keyword.get(options, :require_identity_encoding, false)) and
-        Keyword.get(options, :tls_backend, :ssl) in [:ssl, :ex_ssl] and
         Keyword.keyword?(Keyword.get(options, :ssl, [])) and
         Keyword.keyword?(connection) and
         Enum.all?(Keyword.keys(connection), &(&1 in [:timeout, :protocols])) and
@@ -139,7 +138,6 @@ defmodule Manifold.Core.HTTPClient do
        timeout: Keyword.get(options, :receive_timeout, 15_000),
        connect_timeout: Keyword.get(Keyword.get(options, :connect_options, []), :timeout, 15_000),
        send_timeout: Keyword.get(options, :pool_timeout, 15_000),
-       tls_backend: Keyword.get(options, :tls_backend, :ssl),
        ssl: Keyword.get(options, :ssl, []),
        decode_body: Keyword.get(options, :decode_body, true),
        require_identity_encoding: Keyword.get(options, :require_identity_encoding, false),
@@ -280,7 +278,6 @@ defmodule Manifold.Core.HTTPClient do
         timeout: prepared.timeout,
         connect_timeout: prepared.connect_timeout,
         socket_opts: [send_timeout: prepared.send_timeout, send_timeout_close: true],
-        tls_backend: prepared.tls_backend,
         ssl: prepared.ssl
       )
 
@@ -503,15 +500,9 @@ defmodule Manifold.Core.HTTPClient do
     end
 
     result =
-      case completion do
-        %HTTP.RequestCompletion{unsupported: nil} ->
-          if abort?,
-            do: HTTP.RequestCompletion.abort_and_await(completion, 5_000),
-            else: HTTP.RequestCompletion.await(completion, 5_000)
-
-        %HTTP.RequestCompletion{unsupported: :tls_backend} ->
-          await_stream_end(stream)
-      end
+      if abort?,
+        do: HTTP.RequestCompletion.abort_and_await(completion, 5_000),
+        else: HTTP.RequestCompletion.await(completion, 5_000)
 
     close_controller(controller)
     result
@@ -528,9 +519,6 @@ defmodule Manifold.Core.HTTPClient do
   catch
     :exit, _ -> :ok
   end
-
-  defp await_stream_end(nil), do: :ok
-  defp await_stream_end(stream), do: await_process_end(stream)
 
   defp await_process_end(stream) do
     monitor = Process.monitor(stream)
