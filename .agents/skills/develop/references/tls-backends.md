@@ -12,13 +12,13 @@
   HTTP/1.1 only, fresh verified connection, no pooling, redirects or retries.
 - DAV: `DAV.Transport` also calls the shared native client, preserving extension
   methods, raw XML and trailer metadata. The former Mint adapter is removed.
-- Current HTTP dependencies are locked Hex `http_fetch == 1.0.1` and
-  `ex_ssl == 1.0.1`. EAS timeouts are finite non-negative milliseconds (`0`
+- `http_fetch` and `ex_ssl` both require `~> 1.0` and resolve to 1.0.1 in
+  `mix.lock`. EAS timeouts are finite non-negative milliseconds (`0`
   supported, `:infinity` rejected); its total request deadline includes connect.
   Native Fetch owns framing: chunk-size lines are bounded at 8 KiB, trailers at
   64 KiB/128 fields. EAS additionally caps combined response headers/trailers
   at 64 KiB/200 fields, and bodies at 64 MiB. No private HTTP parser remains.
-- The ex_ssl dependency is pinned independently; update it only after its own
+- The connectors app declares ex_ssl directly. Update it only after its own
   protocol/public-API/OTP/OpenSSL gate passes. Do not change inbound SMTP, web,
   database or unrelated HTTP TLS while working on these backends.
 - On 2026-10-09 dependency maintenance replaced the unavailable Git revision

@@ -42,12 +42,12 @@ defmodule ManifoldWeb.MixProject do
       {:lazy_html, "~> 0.1"},
       {:phoenix_pubsub, "~> 2.2"},
       {:telemetry, "~> 1.3"},
-      {:duskmoon_phoenix, "2.5.2"},
+      {:duskmoon_phoenix, "~> 2.6"},
       {:jason, "~> 1.4"},
-      {:gaoxy_http, "~> 0.16.8"},
-      {:duskmoon_bundler_runtime, "~> 10.1.16"},
+      {:gaoxy_http, "~> 0.16"},
+      {:duskmoon_bundler_runtime, "~> 10.1"},
       # TODO(upstream): duskmoon-dev/phoenix-duskmoon-ui#108
-      {:duskmoon_bundler, "~> 10.1.16", runtime: Mix.env() == :dev}
+      {:duskmoon_bundler, "~> 10.1", runtime: Mix.env() == :dev}
     ]
   end
 

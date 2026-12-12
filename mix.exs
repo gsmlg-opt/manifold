@@ -28,7 +28,7 @@ defmodule Manifold.Umbrella.MixProject do
 
   defp deps do
     [
-      {:websock_adapter, "~> 0.16.8", hex: :gaoxy_websock_adapter, override: true}
+      {:websock_adapter, "~> 0.16", hex: :gaoxy_websock_adapter, override: true}
     ]
   end
 

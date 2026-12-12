@@ -1,16 +1,18 @@
 # Hex and npm dependency maintenance
 
-## Dependency refresh (2026-12-03)
+## Dependency refresh (2026-12-11)
 
+- Declare direct Hex dependencies as `~> A.B` in each `mix.exs`. Commit the
+  resolved versions in `mix.lock` and check them with `mix hex.outdated --all`.
 - Fetch, ExSSL and their HTTP/TLS/QUIC packages use 1.0.1, with Gaoxy
   0.16.8 and Duskmoon Bundler 10.1.16. Fetch removed `tls_backend` and uses
-  ExSSL for all HTTPS, including EAS. Keep the exact Fetch and ExSSL pins
-  aligned. Account-level OTP overrides are supported for IMAP and SMTP.
+  ExSSL for all HTTPS, including EAS. Verify the resolved Fetch and ExSSL
+  versions together. Account-level OTP overrides are supported for IMAP and SMTP.
 - Gaoxy 0.16.6 allows Plug 1.20.4, which fixes CVE-2026-120287. The older
   maintenance-line constraint is tracked separately. [Gaoxy #30](https://github.com/gsmlg-dev/gaoxy/issues/30)
 - Keep Hex and npm `duskmoon_phoenix` and npm `@duskmoon-dev/core` on the same
-  Duskmoon Web release, currently 2.5.2. The npm workspace also pins Marked
-  18.4.0 and Tailwind CSS 4.3.5. Preserve the `x-npm-ex` registry policy when
+  stable Duskmoon Web release, currently 2.6.1. The npm workspace also pins Marked
+  18.4.1 and Tailwind CSS 4.3.5. Preserve the `x-npm-ex` registry policy when
   regenerating `package-lock.json`. Run `mix npm.check-updates -w -u` to update
   the manifests, then `mix npm.install` to refresh the workspace lock.
 - The storage and mail owners use Styx 0.2.0, Postgrex 0.23.0, and Codepagex 0.3.0.

@@ -31,9 +31,9 @@ defmodule Manifold.Edge.MixProject do
       {:manifold_storage, in_umbrella: true},
       {:manifold_smtp, in_umbrella: true, runtime: false},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.23.0"},
+      {:postgrex, "~> 0.23"},
       {:plug, "~> 1.18"},
-      {:gaoxy_http, "~> 0.16.8"},
+      {:gaoxy_http, "~> 0.16"},
       {:jason, "~> 1.4"}
     ]
   end

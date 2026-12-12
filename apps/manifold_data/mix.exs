@@ -24,8 +24,8 @@ defmodule Manifold.Data.MixProject do
     [
       {:manifold_core, in_umbrella: true},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.23.0"},
-      {:styx, "== 0.2.0"},
+      {:postgrex, "~> 0.23"},
+      {:styx, "~> 0.2"},
       {:telemetry, "~> 1.3"}
     ]
   end

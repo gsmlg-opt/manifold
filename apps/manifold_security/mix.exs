@@ -24,7 +24,7 @@ defmodule Manifold.Security.MixProject do
       {:manifold_data, in_umbrella: true},
       {:manifold_mail, in_umbrella: true},
       {:manifold_storage, in_umbrella: true},
-      {:styx, "== 0.2.0"},
+      {:styx, "~> 0.2"},
       {:telemetry, "~> 1.3"}
     ]
   end

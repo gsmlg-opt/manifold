@@ -26,7 +26,7 @@ defmodule Manifold.Core.MixProject do
 
   defp deps do
     [
-      {:http_fetch, "== 1.0.1"},
+      {:http_fetch, "~> 1.0"},
       {:jason, "~> 1.4"},
       {:tzdata, "~> 1.2"},
       {:plug, "~> 1.0", only: :test}

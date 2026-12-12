@@ -23,10 +23,10 @@ defmodule Manifold.Mail.MixProject do
       {:manifold_core, in_umbrella: true},
       {:manifold_data, in_umbrella: true},
       {:manifold_storage, in_umbrella: true},
-      {:mail, "~> 0.5.2"},
-      {:codepagex, "~> 0.3.0"},
-      {:html_sanitize_ex, "~> 1.5.2"},
-      {:ex_marcel, "~> 0.2.0"},
+      {:mail, "~> 0.5"},
+      {:codepagex, "~> 0.3"},
+      {:html_sanitize_ex, "~> 1.5"},
+      {:ex_marcel, "~> 0.2"},
       {:telemetry, "~> 1.3"}
     ]
   end
