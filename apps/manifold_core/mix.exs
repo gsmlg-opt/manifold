@@ -4,7 +4,7 @@ defmodule Manifold.Core.MixProject do
   def project do
     [
       app: :manifold_core,
-      version: "0.6.11",
+      version: "0.6.12",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
