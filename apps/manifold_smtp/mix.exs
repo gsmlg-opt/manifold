@@ -4,7 +4,7 @@ defmodule Manifold.SMTP.MixProject do
   def project do
     [
       app: :manifold_smtp,
-      version: "0.6.12",
+      version: "0.6.13",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps()
