@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "marked": "18.4.2",
+    "marked": "18.4.4",
     "tailwindcss": "4.3.5"
   },
   "name": "manifold",

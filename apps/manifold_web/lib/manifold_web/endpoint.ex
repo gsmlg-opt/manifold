@@ -41,7 +41,7 @@ defmodule ManifoldWeb.Endpoint do
   )
 
   plug(Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
+    parsers: [:urlencoded, :multipart, {:json, length: 8_000_000}],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
     body_reader: {ManifoldWeb.Plugs.RawBodyCapture, :read_body, []}

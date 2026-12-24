@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@duskmoon-dev/core": "2.6.3",
-    "duskmoon_phoenix": "2.6.3"
+    "@duskmoon-dev/core": "2.8.0",
+    "duskmoon_phoenix": "2.8.0"
   },
   "devDependencies": {},
   "name": "manifold_web",

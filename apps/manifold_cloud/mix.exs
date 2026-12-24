@@ -31,7 +31,7 @@ defmodule Manifold.Cloud.MixProject do
       {:manifold_accounts, in_umbrella: true},
       {:manifold_storage, in_umbrella: true},
       {:manifold_ingest, in_umbrella: true},
-      {:plug, "~> 1.18", only: :test},
+      {:plug, "~> 1.21", only: :test},
       {:styx, "~> 0.2"}
     ]
   end

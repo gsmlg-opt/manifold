@@ -1,18 +1,27 @@
 # Hex and npm dependency maintenance
 
-## Dependency refresh (2026-12-16)
+## Dependency refresh (2026-12-24)
 
 - Declare direct Hex dependencies as `~> A.B` in each `mix.exs`. Commit the
   resolved versions in `mix.lock` and check them with `mix hex.outdated --all`.
 - Fetch, ExSSL and their HTTP/TLS/QUIC packages use 1.0.1, with Gaoxy
-  0.16.8 and Duskmoon Bundler 10.1.16. Fetch removed `tls_backend` and uses
+  0.16.9 and Duskmoon Bundler 10.1.18. Fetch removed `tls_backend` and uses
   ExSSL for all HTTPS, including EAS. Verify the resolved Fetch and ExSSL
   versions together. Account-level OTP overrides are supported for IMAP and SMTP.
-- Gaoxy 0.16.6 allows Plug 1.20.4, which fixes CVE-2026-120287. The older
-  maintenance-line constraint is tracked separately. [Gaoxy #30](https://github.com/gsmlg-dev/gaoxy/issues/30)
+- Bundler 10.1.18 and Duskmoon Phoenix 2.8.0 use Plug `~> 1.21`.
+  The resolved Plug 1.21.0 protects the upload directory against
+  [EEF-CVE-2026-155471](https://osv.dev/vulnerability/EEF-CVE-2026-155471).
+  Web and API explicitly retain the 8,000,000-byte JSON limit and Plug's
+  default decoder heap guard. Resend enforces its own 1,048,576-byte cap.
+  Multipart data uses Plug's defaults of 1,000,000 bytes in memory and
+  8,000,000 bytes for uploaded files.
+- Mail is at 0.5.3, LazyHTML at 0.1.17, Earmark Parser at 1.4.49,
+  MDEx at 0.16.0 and MDEx Core at 0.2.2. MDEx 0.16 delegates parser
+  selection to the consumer. `manifold_web` retains the native parser via
+  `mdex_native ~> 0.5` for Duskmoon Phoenix's `dm_markdown_body`.
 - Keep Hex and npm `duskmoon_phoenix` and npm `@duskmoon-dev/core` on the same
-  stable Duskmoon Web release, currently 2.6.3. The npm workspace also pins Marked
-  18.4.2 and Tailwind CSS 4.3.5. Preserve the `x-npm-ex` registry policy when
+  stable Duskmoon Web release, currently 2.8.0. The npm workspace also pins Marked
+  18.4.4 and Tailwind CSS 4.3.5. Preserve the `x-npm-ex` registry policy when
   regenerating `package-lock.json`. Run `mix npm.check-updates -w -u` to update
   the manifests, then `mix npm.install` to refresh the workspace lock.
 - The storage and mail owners use Styx 0.2.0, Postgrex 0.23.1, and Codepagex 0.3.0.
@@ -24,8 +33,8 @@
 
 ## Duskmoon Web integration
 
-- [Duskmoon Web](https://github.com/duskmoon-dev/duskmoon-web/tree/v2.6.3)
-  supplies Phoenix and Core. `manifold_web` declares `duskmoon_phoenix ~> 2.6`,
+- [Duskmoon Web](https://github.com/duskmoon-dev/duskmoon-web/tree/v2.8.0)
+  supplies Phoenix and Core. `manifold_web` declares `duskmoon_phoenix ~> 2.8`,
   `phoenix_html ~> 4.4` and `phoenix_live_view ~> 1.2`.
 - `ManifoldWeb` imports `DuskmoonPhoenix.Component`. The asset entry registers
   `DuskmoonPopover` for the mailbox dropdown alongside the local hooks. The

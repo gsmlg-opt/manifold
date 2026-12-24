@@ -20,6 +20,18 @@ defmodule ManifoldAPI.HTTPServerWireTest do
 
     assert response.status == 200
     assert %{"data" => %{"health" => %{"status" => "ok"}}} = Jason.decode!(response.body)
+
+    # Trailing whitespace keeps the JSON valid while crossing the parser limit.
+    oversized = body <> "  "
+    assert byte_size(oversized) == 8_000_001
+
+    assert Wire.request(
+             port,
+             "POST",
+             "/api/graphql",
+             [{"content-type", "application/json"}],
+             oversized
+           ).status == 413
   end
 
   test "Endpoint owns a discoverable Gaoxy listener serving health and GraphQL JSON", %{

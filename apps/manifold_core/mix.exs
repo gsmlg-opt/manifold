@@ -29,7 +29,7 @@ defmodule Manifold.Core.MixProject do
       {:http_fetch, "~> 1.0"},
       {:jason, "~> 1.4"},
       {:tzdata, "~> 1.2"},
-      {:plug, "~> 1.0", only: :test}
+      {:plug, "~> 1.21", only: :test}
     ]
   end
 end
