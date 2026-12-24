@@ -43,7 +43,9 @@ defmodule ManifoldWeb.MailLiveTest do
   end
 
   test "empty state primary cta goes to add account", %{conn: conn} do
-    {:ok, _view, html} = live(conn, ~p"/")
+    {:ok, view, html} = live(conn, ~p"/")
+    assert has_element?(view, "#app-appbar svg[data-icon='ui:mail-stack']")
+    assert has_element?(view, ".mail-empty-instance svg[data-icon='ui:mail-add']")
     assert html =~ ~p"/settings/accounts/new"
     assert html =~ "Add account"
     assert html =~ "Connect an email account"
@@ -91,6 +93,12 @@ defmodule ManifoldWeb.MailLiveTest do
     activity_path = "/mail/#{mailbox.id}/send-activity"
 
     assert has_element?(view, "a.folder-link[href='#{sent_path}']", "Sent")
+
+    assert has_element?(
+             view,
+             "a.folder-link[href='/mail/#{mailbox.id}/drafts'] svg[data-icon='ui:mail-draft']"
+           )
+
     assert has_element?(view, "a.folder-link[href='#{activity_path}']", "Send activity")
 
     view
@@ -129,7 +137,8 @@ defmodule ManifoldWeb.MailLiveTest do
     assert_mail_tooltip(
       view,
       "#unread-filter[phx-click='toggle-unread-filter'][aria-pressed='false']",
-      "Show unread only"
+      "Show unread only",
+      "ui:filter"
     )
 
     assert has_element?(view, "#folder-more-actions", "More actions")
@@ -147,7 +156,8 @@ defmodule ManifoldWeb.MailLiveTest do
     assert_mail_tooltip(
       view,
       "#unread-filter[phx-click='toggle-unread-filter'][aria-pressed='true']",
-      "Show all messages"
+      "Show all messages",
+      "ui:filter"
     )
 
     assert {:ok, _view, filtered} =
@@ -244,11 +254,16 @@ defmodule ManifoldWeb.MailLiveTest do
     assert has_element?(view, "#conversation-row-#{thread.thread.id}.is-checked")
     assert has_element?(view, "#conversation-row-#{thread.thread.id}.is-selected")
 
-    for {event, label} <- [{"reply", "Reply"}, {"reply-all", "Reply all"}, {"forward", "Forward"}] do
+    for {event, label, icon} <- [
+          {"reply", "Reply", "ui:reply"},
+          {"reply-all", "Reply all", "ui:reply-all"},
+          {"forward", "Forward", "ui:forward"}
+        ] do
       assert_mail_tooltip(
         view,
         ".message-actions button[phx-click='#{event}'][phx-value-entry-id='#{thread.message.id}']",
-        label
+        label,
+        icon
       )
     end
   end
@@ -371,7 +386,8 @@ defmodule ManifoldWeb.MailLiveTest do
     assert_mail_tooltip(
       view,
       ".message-actions button[phx-click='mark-read'][phx-value-entry-id='#{thread.entry.id}']",
-      "Mark read"
+      "Mark read",
+      "ui:mail-open"
     )
 
     send(view.pid, {:auto_mark_read, thread.thread.id})
@@ -383,8 +399,45 @@ defmodule ManifoldWeb.MailLiveTest do
     assert_mail_tooltip(
       view,
       ".message-actions button[phx-click='mark-unread'][phx-value-entry-id='#{thread.entry.id}']",
-      "Mark unread"
+      "Mark unread",
+      "ui:mail"
     )
+  end
+
+  test "star actions preserve original outline and solid variants", %{conn: conn} do
+    mailbox = mailbox_fixture()
+    assert {:ok, folders} = Mail.list_folders(mailbox.id)
+    inbox = Enum.find(folders, &(&1.kind == "inbox"))
+    thread = projected_thread(mailbox, inbox.id, "Star me", DateTime.utc_now())
+
+    assert {:ok, view, _html} =
+             live(
+               conn,
+               ~p"/mail/#{mailbox.id}/folders/#{inbox.id}/threads/#{thread.thread.id}"
+             )
+
+    star_button =
+      ".message-actions button[phx-click='star'][phx-value-entry-id='#{thread.entry.id}']"
+
+    unstar_button =
+      ".message-actions button[phx-click='unstar'][phx-value-entry-id='#{thread.entry.id}']"
+
+    row_icon = "#conversation-row-#{thread.thread.id} svg.row-state-icon.starred"
+
+    assert_mail_tooltip(view, star_button, "Star", "ui:star")
+    refute has_element?(view, row_icon)
+
+    view |> element(star_button) |> render_click()
+
+    assert Repo.get!(MailboxEntry, thread.entry.id).starred_at
+    assert_mail_tooltip(view, unstar_button, "Remove star", "ui:star", "solid")
+    assert has_element?(view, "#{row_icon}[data-icon='ui:star'][data-icon-variant='solid']")
+
+    view |> element(unstar_button) |> render_click()
+
+    assert is_nil(Repo.get!(MailboxEntry, thread.entry.id).starred_at)
+    assert_mail_tooltip(view, star_button, "Star", "ui:star")
+    refute has_element?(view, row_icon)
   end
 
   test "leaving a conversation before auto-mark keeps it unread", %{conn: conn} do
@@ -553,7 +606,7 @@ defmodule ManifoldWeb.MailLiveTest do
     Repo.get_by!(MailboxEntry, inbound_delivery_id: receipt.inbound_delivery_id)
   end
 
-  defp assert_mail_tooltip(view, selector, label) do
+  defp assert_mail_tooltip(view, selector, label, icon, variant \\ "outline") do
     html = view |> render() |> LazyHTML.from_document()
     trigger = LazyHTML.query(html, selector)
     assert [tooltip_id] = LazyHTML.attribute(trigger, "aria-describedby")
@@ -562,6 +615,15 @@ defmodule ManifoldWeb.MailLiveTest do
     assert LazyHTML.attribute(trigger, "title") == [label]
     assert LazyHTML.attribute(trigger, "style") == ["anchor-name: --anchor-#{tooltip_id}"]
     assert Enum.count(LazyHTML.query(trigger, "svg[aria-hidden='true']")) == 1
+
+    assert Enum.count(
+             LazyHTML.query(
+               trigger,
+               "svg[data-icon='#{icon}'][data-icon-variant='#{variant}'][focusable='false']"
+             )
+           ) == 1
+
+    assert Enum.empty?(LazyHTML.query(html, "[data-icon-missing], [data-icon-provider]"))
 
     tooltip =
       LazyHTML.query(

@@ -20,7 +20,7 @@ defmodule ManifoldWeb.MailComponents do
         phx-value-entry-id={@entry_id}
         {trigger_attrs}
       >
-        <.dm_mdi name={@icon} class="mail-icon" />
+        <.dm_icon name={@icon} variant={if @active, do: "solid"} class="mail-icon" />
       </button>
     </.dm_tooltip>
     """

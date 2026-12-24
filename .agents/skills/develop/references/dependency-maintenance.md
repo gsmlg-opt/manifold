@@ -36,6 +36,17 @@
 - [Duskmoon Web](https://github.com/duskmoon-dev/duskmoon-web/tree/v2.8.0)
   supplies Phoenix and Core. `manifold_web` declares `duskmoon_phoenix ~> 2.8`,
   `phoenix_html ~> 4.4` and `phoenix_live_view ~> 1.2`.
+- Phoenix brings in `duskmoon_icons` and Core brings in `@duskmoon-dev/icons`.
+  Render `<.dm_icon>` with canonical `ui:` IDs from the original catalog.
+  Check names and variants with `DuskmoonPhoenix.Component.Icon.Original.resolve/2`.
+  A missing icon renders a placeholder. Check for `data-icon-missing` and
+  legacy `data-icon-provider` in the rendered HTML.
+- MailLive, ContactLive and the layouts use the twelve originals requested in
+  [Design #10](https://github.com/duskmoon-dev/design/issues/10) and shipped
+  in [Web 2.8.0](https://github.com/duskmoon-dev/duskmoon-web/issues/18).
+  Use `ui:mail-open` for Mark read and `ui:mail` for Mark unread. The star
+  uses the solid variant when selected. Keep visible provider names alongside
+  neutral Duskmoon icons in settings. Request missing artwork in Design.
 - `ManifoldWeb` imports `DuskmoonPhoenix.Component`. The asset entry registers
   `DuskmoonPopover` for the mailbox dropdown alongside the local hooks. The
   Tailwind build uses the published Duskmoon Phoenix source stylesheet and scans

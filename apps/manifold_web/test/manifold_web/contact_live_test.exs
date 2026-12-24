@@ -8,6 +8,8 @@ defmodule ManifoldWeb.ContactLiveTest do
   test "empty contacts and application navigation", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/contacts")
     assert has_element?(view, "#contacts-empty")
+    assert has_element?(view, "#contacts-source-all svg[data-icon='ui:address-book']")
+    assert has_element?(view, "#contacts-empty svg[data-icon='ui:user-search']")
     assert has_element?(view, "#app-appbar a[href='/calendars']")
     assert has_element?(view, "#app-appbar a[href='/contacts']")
   end
@@ -48,6 +50,10 @@ defmodule ManifoldWeb.ContactLiveTest do
     assert_patch(view, ~p"/contacts/#{contact.id}")
     assert has_element?(view, "#contact-detail", "ada@example.test")
     assert has_element?(view, "#contact-detail", "London")
+    assert has_element?(view, "#contact-detail svg[data-icon='ui:mail']")
+    assert has_element?(view, "#contact-detail svg[data-icon='ui:phone']")
+    assert has_element?(view, "#contact-sync-settings svg[data-icon='ui:cloud-sync']")
+    refute has_element?(view, "[data-icon-missing], [data-icon-provider]")
 
     view |> form("#contact-search", search: "Nobody") |> render_change()
     assert has_element?(view, "#contacts-empty")

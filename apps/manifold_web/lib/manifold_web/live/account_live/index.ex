@@ -157,7 +157,7 @@ defmodule ManifoldWeb.AccountLive.Index do
             navigate={~p"/settings/accounts/new"}
             class="settings-action settings-action-primary"
           >
-            <.dm_mdi name="plus" /> Add account
+            <.dm_icon name="ui:add" /> Add account
           </.link>
         </div>
       </div>
@@ -219,7 +219,7 @@ defmodule ManifoldWeb.AccountLive.Index do
                       aria-label="Retry account deletion"
                       {trigger_attrs}
                     >
-                      <.dm_mdi name="restart" data-icon="restart" />
+                      <.dm_icon name="ui:refresh" />
                     </button>
                   </.dm_tooltip>
                 </div>
@@ -238,7 +238,7 @@ defmodule ManifoldWeb.AccountLive.Index do
                       aria-label="Edit account"
                       {trigger_attrs}
                     >
-                      <.dm_mdi name="pencil-outline" data-icon="pencil-outline" />
+                      <.dm_icon name="ui:edit" />
                     </.link>
                   </.dm_tooltip>
 
@@ -255,7 +255,7 @@ defmodule ManifoldWeb.AccountLive.Index do
                       aria-label="Manage account"
                       {trigger_attrs}
                     >
-                      <.dm_mdi name="cog-outline" data-icon="cog-outline" />
+                      <.dm_icon name="ui:settings" />
                     </.link>
                   </.dm_tooltip>
 
@@ -275,7 +275,7 @@ defmodule ManifoldWeb.AccountLive.Index do
                       aria-label="Disable account"
                       {trigger_attrs}
                     >
-                      <.dm_mdi name="account-off-outline" data-icon="account-off-outline" />
+                      <.dm_icon name="ui:disable" />
                     </button>
                   </.dm_tooltip>
 
@@ -294,7 +294,7 @@ defmodule ManifoldWeb.AccountLive.Index do
                       aria-label="Delete account"
                       {trigger_attrs}
                     >
-                      <.dm_mdi name="delete-outline" data-icon="delete-outline" />
+                      <.dm_icon name="ui:trash" />
                     </button>
                   </.dm_tooltip>
                 </div>

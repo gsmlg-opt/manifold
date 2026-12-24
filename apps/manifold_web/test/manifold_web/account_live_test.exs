@@ -547,7 +547,7 @@ defmodule ManifoldWeb.AccountLiveTest do
       account.id,
       "edit-account",
       "Edit account",
-      "pencil-outline"
+      "ui:edit"
     )
 
     assert_icon_action(
@@ -555,7 +555,7 @@ defmodule ManifoldWeb.AccountLiveTest do
       account.id,
       "manage-account",
       "Manage account",
-      "cog-outline"
+      "ui:settings"
     )
 
     assert_icon_action(
@@ -563,7 +563,7 @@ defmodule ManifoldWeb.AccountLiveTest do
       account.id,
       "disable-account",
       "Disable account",
-      "account-off-outline"
+      "ui:disable"
     )
 
     assert_icon_action(
@@ -571,7 +571,7 @@ defmodule ManifoldWeb.AccountLiveTest do
       account.id,
       "delete-account",
       "Delete account",
-      "delete-outline"
+      "ui:trash"
     )
 
     refute has_element?(view, "#edit-account-#{account.id}", "Edit")
@@ -809,7 +809,7 @@ defmodule ManifoldWeb.AccountLiveTest do
       account.id,
       "retry-delete-account",
       "Retry account deletion",
-      "restart"
+      "ui:refresh"
     )
 
     assert is_nil(socket_assign(view, :refresh_timer))
@@ -1012,8 +1012,10 @@ defmodule ManifoldWeb.AccountLiveTest do
 
     assert has_element?(
              view,
-             "##{action_id}[aria-label='#{label}'][aria-describedby='#{tooltip_id}'][interestfor='#{tooltip_id}'][title='#{label}'][style='anchor-name: --anchor-#{tooltip_id}'] svg[data-icon='#{icon}'][aria-hidden='true']"
+             "##{action_id}[aria-label='#{label}'][aria-describedby='#{tooltip_id}'][interestfor='#{tooltip_id}'][title='#{label}'][style='anchor-name: --anchor-#{tooltip_id}'] svg[data-icon='#{icon}'][data-icon-variant='outline'][aria-hidden='true'][focusable='false']"
            )
+
+    refute has_element?(view, "[data-icon-missing], [data-icon-provider]")
 
     assert has_element?(
              view,

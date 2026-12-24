@@ -16,11 +16,11 @@ defmodule ManifoldWeb.OperationsComponents do
             navigate={~p"/deliveries"}
             class={["ops-nav-link", @current == :deliveries && "is-current"]}
           >
-            <.dm_mdi name="inbox-arrow-down-outline" class="ops-nav-icon" />
+            <.dm_icon name="ui:inbox" class="ops-nav-icon" />
             <span>Deliveries</span>
           </.link>
           <.link navigate={~p"/jobs"} class={["ops-nav-link", @current == :jobs && "is-current"]}>
-            <.dm_mdi name="timeline-clock-outline" class="ops-nav-icon" />
+            <.dm_icon name="ui:timeline" class="ops-nav-icon" />
             <span>Jobs</span>
           </.link>
         </nav>

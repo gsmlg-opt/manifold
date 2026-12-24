@@ -160,14 +160,14 @@ defmodule ManifoldWeb.AccountLive.Show do
             navigate={~p"/settings/accounts/#{@account.id}/receive_methods/new"}
             class="settings-action settings-action-primary"
           >
-            <.dm_mdi name="plus" /> Add receive method
+            <.dm_icon name="ui:add" /> Add receive method
           </.link>
           <.link
             id="add-send-method"
             navigate={~p"/settings/accounts/#{@account.id}/send_methods/new"}
             class="settings-action settings-action-primary"
           >
-            <.dm_mdi name="plus" /> Add send method
+            <.dm_icon name="ui:add" /> Add send method
           </.link>
         </div>
       </div>
@@ -213,7 +213,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     class="settings-icon-button"
                     title="Activity"
                   >
-                    <.dm_mdi name="history" />
+                    <.dm_icon name="ui:history" />
                   </.link>
                   <button
                     :if={!method.enabled and method.status not in ["disconnected", "not_implemented"]}
@@ -223,7 +223,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     phx-value-id={method.id}
                     title="Enable"
                   >
-                    <.dm_mdi name="check" />
+                    <.dm_icon name="ui:check" />
                   </button>
                   <button
                     type="button"
@@ -233,7 +233,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     disabled={!method.enabled or !method.sync_enabled}
                     title="Synchronize"
                   >
-                    <.dm_mdi name="sync" />
+                    <.dm_icon name="ui:sync" />
                   </button>
                   <button
                     type="button"
@@ -244,7 +244,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     data-confirm="Disconnect this receive method?"
                     title="Disconnect"
                   >
-                    <.dm_mdi name="link-off" />
+                    <.dm_icon name="ui:link-off" />
                   </button>
                   <button
                     type="button"
@@ -254,7 +254,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     data-confirm="Remove this receive method permanently?"
                     title="Remove"
                   >
-                    <.dm_mdi name="delete-outline" />
+                    <.dm_icon name="ui:trash" />
                   </button>
                 </div>
               </td>
@@ -302,7 +302,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     phx-value-id={method.id}
                     title="Enable"
                   >
-                    <.dm_mdi name="check" />
+                    <.dm_icon name="ui:check" />
                   </button>
                   <button
                     type="button"
@@ -313,7 +313,7 @@ defmodule ManifoldWeb.AccountLive.Show do
                     data-confirm="Disconnect this send method?"
                     title="Disconnect"
                   >
-                    <.dm_mdi name="link-off" />
+                    <.dm_icon name="ui:link-off" />
                   </button>
                 </div>
               </td>

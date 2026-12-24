@@ -211,7 +211,7 @@ defmodule ManifoldWeb.ContactLive.Index do
     >
       <aside class="contacts-workspace__sources" aria-label="Contact sources">
         <div class="contacts-workspace__title">
-          <.dm_mdi name="account-box-outline" class="contacts-workspace__title-icon" />
+          <.dm_icon name="ui:address-book" class="contacts-workspace__title-icon" />
           <h1>Contacts</h1>
         </div>
         <.dm_btn
@@ -220,7 +220,7 @@ defmodule ManifoldWeb.ContactLive.Index do
           variant={if @form, do: "outline", else: "primary"}
           class="contacts-workspace__create"
         >
-          <.dm_mdi name="plus" class="contacts-workspace__icon" /> New contact
+          <.dm_icon name="ui:add" class="contacts-workspace__icon" /> New contact
         </.dm_btn>
         <nav class="contacts-workspace__source-nav" aria-label="Address books">
           <.link
@@ -229,7 +229,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             class={["contacts-workspace__source", is_nil(@account_id) && "is-active"]}
             aria-current={is_nil(@account_id) && "page"}
           >
-            <.dm_mdi name="account-multiple-outline" class="contacts-workspace__icon" />
+            <.dm_icon name="ui:address-book" class="contacts-workspace__icon" />
             <span>All contacts</span>
           </.link>
           <p :if={@accounts != []} class="contacts-workspace__nav-caption">Accounts</p>
@@ -240,7 +240,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             class={["contacts-workspace__source", @account_id == account.id && "is-active"]}
             aria-current={@account_id == account.id && "page"}
           >
-            <.dm_mdi name="account-circle-outline" class="contacts-workspace__icon" />
+            <.dm_icon name="ui:user" class="contacts-workspace__icon" />
             <span class="contacts-workspace__source-copy">
               <strong>{account.name || "Account"}</strong>
               <small>{Accounts.account_address(account)}</small>
@@ -248,7 +248,7 @@ defmodule ManifoldWeb.ContactLive.Index do
           </.link>
         </nav>
         <.link navigate={~p"/settings/accounts"} class="contacts-workspace__manage">
-          <.dm_mdi name="cog-outline" class="contacts-workspace__icon" /> Manage accounts
+          <.dm_icon name="ui:settings" class="contacts-workspace__icon" /> Manage accounts
         </.link>
       </aside>
 
@@ -272,7 +272,7 @@ defmodule ManifoldWeb.ContactLive.Index do
         </header>
         <div class="contacts-workspace__directory-scroll">
           <div :if={@contacts == []} id="contacts-empty" class="contacts-workspace__list-empty">
-            <.dm_mdi name="account-search-outline" class="contacts-workspace__empty-icon" />
+            <.dm_icon name="ui:user-search" class="contacts-workspace__empty-icon" />
             <h3>{if @search == "", do: "Your contacts belong here", else: "No matching contacts"}</h3>
             <p>
               {if @search == "",
@@ -304,9 +304,9 @@ defmodule ManifoldWeb.ContactLive.Index do
                       <small>{contact_subtitle(contact)}</small>
                     </span>
                     <span :if={contact.deleted_at} class="contacts-workspace__row-status">Deletion conflict</span>
-                    <.dm_mdi
+                    <.dm_icon
                       :if={!contact.deleted_at && contact.collection_id}
-                      name="cloud-outline"
+                      name="ui:cloud"
                       class="contacts-workspace__row-cloud"
                     />
                   </.link>
@@ -325,7 +325,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             disabled={@offset == 0}
             aria-label="Previous contacts page"
           >
-            <.dm_mdi name="chevron-left" class="contacts-workspace__icon" /> Previous
+            <.dm_icon name="ui:chevron-left" class="contacts-workspace__icon" /> Previous
           </.dm_btn>
           <.dm_btn
             id="contacts-next"
@@ -336,7 +336,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             disabled={!@has_next}
             aria-label="Next contacts page"
           >
-            Next <.dm_mdi name="chevron-right" class="contacts-workspace__icon" />
+            Next <.dm_icon name="ui:chevron-right" class="contacts-workspace__icon" />
           </.dm_btn>
         </footer>
       </section>
@@ -346,7 +346,7 @@ defmodule ManifoldWeb.ContactLive.Index do
         class="contacts-workspace__welcome"
         aria-label="Contact details"
       >
-        <span class="contacts-workspace__welcome-mark"><.dm_mdi name="account-outline" /></span>
+        <span class="contacts-workspace__welcome-mark"><.dm_icon name="ui:user" /></span>
         <p class="contacts-workspace__eyebrow">A little more personal</p>
         <h2>Everyone,<br />in one place.</h2>
         <p>
@@ -367,7 +367,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             class="contacts-workspace__back"
             aria-label="Back to contacts"
           >
-            <.dm_mdi name="arrow-left" class="contacts-workspace__icon" /> Back
+            <.dm_icon name="ui:arrow-left" class="contacts-workspace__icon" /> Back
           </.dm_btn>
           <h2>{if @contact, do: "Edit contact", else: "New contact"}</h2>
           <p>A name, a number, a way to stay in touch.</p>
@@ -418,7 +418,7 @@ defmodule ManifoldWeb.ContactLive.Index do
                 phx-value-index={index}
                 aria-label={"Remove #{if field == "emails", do: "email", else: "phone"} #{index + 1}"}
               >
-                <.dm_mdi name="close" class="contacts-workspace__icon" />
+                <.dm_icon name="ui:close" class="contacts-workspace__icon" />
                 <span class="sr-only">
                   {"Remove #{if field == "emails", do: "email", else: "phone"} #{index + 1}"}
                 </span>
@@ -431,7 +431,7 @@ defmodule ManifoldWeb.ContactLive.Index do
               phx-click="add-value"
               phx-value-field={field}
             >
-              <.dm_mdi name="plus" class="contacts-workspace__icon" />
+              <.dm_icon name="ui:add" class="contacts-workspace__icon" />
               Add {if field == "emails", do: "email", else: "phone"}
             </.dm_btn>
           </fieldset>
@@ -475,7 +475,7 @@ defmodule ManifoldWeb.ContactLive.Index do
               phx-click="add-value"
               phx-value-field="addresses"
             >
-              <.dm_mdi name="plus" class="contacts-workspace__icon" /> Add address
+              <.dm_icon name="ui:add" class="contacts-workspace__icon" /> Add address
             </.dm_btn>
           </fieldset>
           <fieldset class="contacts-workspace__form-section">
@@ -524,7 +524,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             class="contacts-workspace__back"
             aria-label="Back to contacts"
           >
-            <.dm_mdi name="arrow-left" class="contacts-workspace__icon" /> Contacts
+            <.dm_icon name="ui:arrow-left" class="contacts-workspace__icon" /> Contacts
           </.dm_btn>
           <.dm_btn
             :if={editable?(@contact) && is_nil(@contact.deleted_at)}
@@ -532,7 +532,7 @@ defmodule ManifoldWeb.ContactLive.Index do
             patch={contact_path(@contact, :edit, @account_id)}
             variant="outline"
           >
-            <.dm_mdi name="pencil-outline" class="contacts-workspace__icon" /> Edit contact
+            <.dm_icon name="ui:edit" class="contacts-workspace__icon" /> Edit contact
           </.dm_btn>
         </header>
         <div class="contacts-workspace__profile">
@@ -548,8 +548,8 @@ defmodule ManifoldWeb.ContactLive.Index do
           </p>
           <p class="contacts-workspace__source-label">{source(@contact)}</p>
           <span id="contact-sync-status" class="contacts-workspace__sync-status" aria-live="polite">
-            <.dm_mdi
-              name={if @contact.sync_to_icloud, do: "cloud-outline", else: "cloud-off-outline"}
+            <.dm_icon
+              name={if @contact.sync_to_icloud, do: "ui:cloud", else: "ui:cloud-off"}
               class="contacts-workspace__icon"
             /> {sync_status(@contact)}
           </span>
@@ -584,21 +584,21 @@ defmodule ManifoldWeb.ContactLive.Index do
           <dl class="contacts-workspace__fields">
             <div :for={email <- @contact.emails} class="contacts-workspace__field">
               <dt>
-                <.dm_mdi name="email-outline" class="contacts-workspace__icon" /><span>Email
+                <.dm_icon name="ui:mail" class="contacts-workspace__icon" /><span>Email
                 <small>{email["label"]}</small></span>
               </dt>
               <dd><a href={"mailto:#{email["value"]}"}>{email["value"]}</a></dd>
             </div>
             <div :for={phone <- @contact.phones} class="contacts-workspace__field">
               <dt>
-                <.dm_mdi name="phone-outline" class="contacts-workspace__icon" /><span>Phone
+                <.dm_icon name="ui:phone" class="contacts-workspace__icon" /><span>Phone
                 <small>{phone["label"]}</small></span>
               </dt>
               <dd><a href={"tel:#{phone["value"]}"}>{phone["value"]}</a></dd>
             </div>
             <div :for={address <- @contact.addresses} class="contacts-workspace__field">
               <dt>
-                <.dm_mdi name="map-marker-outline" class="contacts-workspace__icon" /><span>Address
+                <.dm_icon name="ui:map-pin" class="contacts-workspace__icon" /><span>Address
                 <small>{address["label"]}</small></span>
               </dt>
               <dd class="contacts-workspace__multiline">{address_text(address)}</dd>
@@ -619,7 +619,7 @@ defmodule ManifoldWeb.ContactLive.Index do
               :if={@contact.notes && @contact.notes != ""}
               class="contacts-workspace__field contacts-workspace__field--notes"
             >
-              <dt><.dm_mdi name="text-box-outline" class="contacts-workspace__icon" /> Notes</dt><dd class="contacts-workspace__multiline">
+              <dt><.dm_icon name="ui:file-text" class="contacts-workspace__icon" /> Notes</dt><dd class="contacts-workspace__multiline">
                 {@contact.notes}
               </dd>
             </div>
@@ -630,9 +630,9 @@ defmodule ManifoldWeb.ContactLive.Index do
             id="contact-sync-settings"
           >
             <summary>
-              <.dm_mdi name="cloud-sync-outline" class="contacts-workspace__icon" />
+              <.dm_icon name="ui:cloud-sync" class="contacts-workspace__icon" />
               Synchronization & account
-              <.dm_mdi name="chevron-down" class="contacts-workspace__icon" />
+              <.dm_icon name="ui:chevron-down" class="contacts-workspace__icon" />
             </summary>
             <div class="contacts-workspace__settings-content">
               <.form
@@ -680,7 +680,7 @@ defmodule ManifoldWeb.ContactLive.Index do
               confirm_title="Delete contact"
               phx-click="delete"
             >
-              <.dm_mdi name="trash-can-outline" class="contacts-workspace__icon" /> Delete contact
+              <.dm_icon name="ui:trash" class="contacts-workspace__icon" /> Delete contact
             </.dm_btn>
           </div>
         </div>

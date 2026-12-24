@@ -338,7 +338,7 @@ defmodule ManifoldWeb.AccountLive.ReceiveMethodNew do
               phx-value-kind={kind}
               disabled={kind in ~w(gmail microsoft) and kind not in @configured_providers}
             >
-              <.dm_mdi name={kind_icon(kind)} />
+              <.dm_icon name={kind_icon(kind)} />
               <span>
                 <strong>{kind_label(kind)}</strong>
                 <small>{kind_description(kind, @configured_providers)}</small>
@@ -670,11 +670,10 @@ defmodule ManifoldWeb.AccountLive.ReceiveMethodNew do
   defp kind_label("eas"), do: "EAS"
   defp kind_label(kind), do: kind
 
-  defp kind_icon("gmail"), do: "gmail"
-  defp kind_icon("microsoft"), do: "microsoft"
-  defp kind_icon("imap"), do: "email-outline"
-  defp kind_icon("eas"), do: "cellphone-link"
-  defp kind_icon(_), do: "email-outline"
+  defp kind_icon(kind) when kind in ~w(gmail microsoft), do: "ui:cloud"
+  defp kind_icon("imap"), do: "ui:server"
+  defp kind_icon("eas"), do: "ui:devices"
+  defp kind_icon(_), do: "ui:mail"
 
   defp kind_description("gmail", configured) do
     if "gmail" in configured, do: "Connect with Google OAuth", else: "Provider not configured"

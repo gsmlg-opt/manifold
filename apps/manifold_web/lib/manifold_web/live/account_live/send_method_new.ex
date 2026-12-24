@@ -230,7 +230,7 @@ defmodule ManifoldWeb.AccountLive.SendMethodNew do
               phx-value-kind="gmail"
               disabled={"gmail" not in @configured_providers}
             >
-              <.dm_mdi name="gmail" />
+              <.dm_icon name="ui:cloud" />
               <span>
                 <strong>Gmail</strong>
                 <small>
@@ -248,7 +248,7 @@ defmodule ManifoldWeb.AccountLive.SendMethodNew do
               phx-value-kind="microsoft"
               disabled={"microsoft" not in @configured_providers}
             >
-              <.dm_mdi name="microsoft" />
+              <.dm_icon name="ui:cloud" />
               <span>
                 <strong>Microsoft 365</strong>
                 <small>
@@ -265,7 +265,7 @@ defmodule ManifoldWeb.AccountLive.SendMethodNew do
               phx-click="choose-kind"
               phx-value-kind="smtp"
             >
-              <.dm_mdi name="email-outline" />
+              <.dm_icon name="ui:server" />
               <span>
                 <strong>SMTP</strong>
                 <small>Host, port, username, and password</small>

@@ -622,7 +622,7 @@ defmodule ManifoldWeb.CalendarLive.Index do
         aria-label="Calendar navigation"
       >
         <div class="calendar-sidebar-heading">
-          <.dm_mdi name="calendar-outline" class="w-6 h-6" /><h1>Calendar</h1>
+          <.dm_icon name="ui:calendar" class="w-6 h-6" /><h1>Calendar</h1>
         </div>
         <.dm_btn
           :if={@writer_id}
@@ -689,7 +689,7 @@ defmodule ManifoldWeb.CalendarLive.Index do
             phx-click="toggle-navigation"
             aria-expanded={to_string(@navigation_open)}
           >
-            <.dm_mdi name="menu" class="w-5 h-5" /><span class="sr-only">{if @navigation_open,
+            <.dm_icon name="ui:menu" class="w-5 h-5" /><span class="sr-only">{if @navigation_open,
               do: "Close calendar navigation",
               else: "Open calendar navigation"}</span>
           </.dm_btn>
@@ -711,7 +711,9 @@ defmodule ManifoldWeb.CalendarLive.Index do
                 )
               }
               aria-label="Previous month"
-            >‹</.link>
+            >
+              <.dm_icon name="ui:chevron-left" />
+            </.link>
             <h2>{Elixir.Calendar.strftime(@selected_date, "%B %Y")}</h2>
             <.link
               id="calendar-next-month"
@@ -723,7 +725,9 @@ defmodule ManifoldWeb.CalendarLive.Index do
                 )
               }
               aria-label="Next month"
-            >›</.link>
+            >
+              <.dm_icon name="ui:chevron-right" />
+            </.link>
           </div>
           <nav class="calendar-view-switch" aria-label="Calendar view">
             <.link

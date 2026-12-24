@@ -923,7 +923,7 @@ defmodule ManifoldWeb.MailLive.Index do
             disabled={@syncing}
             title="Sync mail now"
           >
-            <.dm_mdi name="sync" class="mail-icon" />
+            <.dm_icon name="ui:sync" class="mail-icon" />
             <span>Sync</span>
           </button>
           <button
@@ -933,7 +933,7 @@ defmodule ManifoldWeb.MailLive.Index do
             phx-click="compose"
             title="Compose new message"
           >
-            <.dm_mdi name="pencil-outline" class="mail-icon" />
+            <.dm_icon name="ui:edit" class="mail-icon" />
             <span>Compose</span>
           </button>
         </div>
@@ -943,7 +943,7 @@ defmodule ManifoldWeb.MailLive.Index do
             navigate={~p"/mail/#{@mailbox.id}/drafts"}
             class={["folder-link", @mail_view in [:drafts, :draft_edit] && "is-current"]}
           >
-            <.dm_mdi name="file-document-edit-outline" class="folder-icon" />
+            <.dm_icon name="ui:mail-draft" class="folder-icon" />
             <span>Drafts</span>
             <span :if={length(@drafts) > 0} class="folder-count">{length(@drafts)}</span>
           </.link>
@@ -954,7 +954,7 @@ defmodule ManifoldWeb.MailLive.Index do
               @mail_view in [:send_activity, :send_activity_detail] && "is-current"
             ]}
           >
-            <.dm_mdi name="send-outline" class="folder-icon" />
+            <.dm_icon name="ui:send" class="folder-icon" />
             <span>Send activity</span>
           </.link>
           <.link
@@ -962,14 +962,14 @@ defmodule ManifoldWeb.MailLive.Index do
             navigate={~p"/mail/#{@mailbox.id}/folders/#{folder.id}"}
             class={["folder-link", @folder && folder.id == @folder.id && "is-current"]}
           >
-            <.dm_mdi
+            <.dm_icon
               name={
                 %{
-                  "inbox" => "inbox",
-                  "archive" => "archive",
-                  "sent" => "send-outline",
-                  "trash" => "trash-can-outline"
-                }[folder.kind] || "folder-outline"
+                  "inbox" => "ui:inbox",
+                  "archive" => "ui:archive",
+                  "sent" => "ui:send",
+                  "trash" => "ui:trash"
+                }[folder.kind] || "ui:folder"
               }
               class="folder-icon"
             />
@@ -984,7 +984,7 @@ defmodule ManifoldWeb.MailLive.Index do
       </aside>
 
       <div :if={is_nil(@mailbox)} class="mail-empty-instance">
-        <.dm_mdi name="email-plus-outline" class="empty-icon" />
+        <.dm_icon name="ui:mail-add" class="empty-icon" />
         <h1>Connect an email account</h1>
         <.link navigate={~p"/settings/accounts/new"} class="text-command">Add account</.link>
         <.link navigate={~p"/settings/accounts"}>Manage accounts</.link>
@@ -1017,7 +1017,7 @@ defmodule ManifoldWeb.MailLive.Index do
                     aria-label={if @unread_only, do: "Show all messages", else: "Show unread only"}
                     {trigger_attrs}
                   >
-                    <.dm_mdi name="filter-variant" class="mail-icon" />
+                    <.dm_icon name="ui:filter" class="mail-icon" />
                   </button>
                 </.dm_tooltip>
 
@@ -1025,7 +1025,7 @@ defmodule ManifoldWeb.MailLive.Index do
                   <.dm_dropdown id="folder-more-menu" position="bottom">
                     <:trigger>
                       <span class="folder-header-icon-button" aria-hidden="true">
-                        <.dm_mdi name="dots-horizontal" class="mail-icon" />
+                        <.dm_icon name="ui:more-horizontal" class="mail-icon" />
                       </span>
                       <span class="sr-only">More actions</span>
                     </:trigger>
@@ -1046,7 +1046,7 @@ defmodule ManifoldWeb.MailLive.Index do
             <span class="mailbox-address">{mailbox_label(@mailbox)}</span>
           </div>
           <form id="mail-search" phx-submit="search" class="mail-search">
-            <.dm_mdi name="magnify" class="search-icon" />
+            <.dm_icon name="ui:search" class="search-icon" />
             <input
               type="search"
               name="query"
@@ -1058,7 +1058,7 @@ defmodule ManifoldWeb.MailLive.Index do
         </header>
 
         <div :if={@page.items == []} class="empty-folder">
-          <.dm_mdi name="inbox-outline" class="empty-icon" />
+          <.dm_icon name="ui:inbox" class="empty-icon" />
           <p>
             {cond do
               @unread_only and @query == "" -> "No unread messages in this folder"
@@ -1095,10 +1095,15 @@ defmodule ManifoldWeb.MailLive.Index do
               </div>
               <p>{item.preview}</p>
             </div>
-            <.dm_mdi :if={item.starred} name="star" class="row-state-icon starred" />
-            <.dm_mdi
+            <.dm_icon
+              :if={item.starred}
+              name="ui:star"
+              variant="solid"
+              class="row-state-icon starred"
+            />
+            <.dm_icon
               :if={item.attachment_count > 0}
-              name="paperclip"
+              name="ui:attachment"
               class="row-state-icon attached"
             />
           </button>
@@ -1132,7 +1137,7 @@ defmodule ManifoldWeb.MailLive.Index do
             }
             class="pagination-link pagination-next"
           >
-            Next page <.dm_mdi name="arrow-right" class="mail-icon" />
+            Next page <.dm_icon name="ui:arrow-right" class="mail-icon" />
           </.link>
         </nav>
       </section>
@@ -1149,7 +1154,7 @@ defmodule ManifoldWeb.MailLive.Index do
           </div>
         </header>
         <div :if={@drafts == []} class="empty-folder">
-          <.dm_mdi name="file-document-edit-outline" class="empty-icon" />
+          <.dm_icon name="ui:mail-draft" class="empty-icon" />
           <p>No saved drafts</p>
         </div>
         <nav class="conversation-items">
@@ -1181,7 +1186,7 @@ defmodule ManifoldWeb.MailLive.Index do
           </div>
         </header>
         <div :if={@send_activity_items == []} class="empty-folder">
-          <.dm_mdi name="send-outline" class="empty-icon" />
+          <.dm_icon name="ui:send" class="empty-icon" />
           <p>No send activity</p>
         </div>
         <nav class="conversation-items">
@@ -1218,7 +1223,7 @@ defmodule ManifoldWeb.MailLive.Index do
             class="reader-back"
             aria-label="Back to drafts"
           >
-            <.dm_mdi name="arrow-left" class="mail-icon" />
+            <.dm_icon name="ui:arrow-left" class="mail-icon" />
           </.link>
           <h2>{if @draft.composition_kind == "new", do: "New message", else: "Edit draft"}</h2>
         </header>
@@ -1276,13 +1281,13 @@ defmodule ManifoldWeb.MailLive.Index do
           </label>
           <footer class="draft-actions">
             <button type="submit" class="send-button">
-              <.dm_mdi name="send" class="mail-icon" /> Send
+              <.dm_icon name="ui:send" class="mail-icon" /> Send
             </button>
             <button type="button" class="text-command" phx-click="save-current-draft">
               Save draft
             </button>
             <button type="button" class="danger-command" phx-click="delete-draft">
-              <.dm_mdi name="trash-can-outline" class="mail-icon" />
+              <.dm_icon name="ui:trash" class="mail-icon" />
               <span class="sr-only">Delete draft</span>
             </button>
           </footer>
@@ -1300,7 +1305,7 @@ defmodule ManifoldWeb.MailLive.Index do
             class="reader-back"
             aria-label="Back to Send activity"
           >
-            <.dm_mdi name="arrow-left" class="mail-icon" />
+            <.dm_icon name="ui:arrow-left" class="mail-icon" />
           </.link>
           <h2>{@send_activity_detail.subject}</h2>
           <span class={["delivery-status", "state-#{@send_activity_detail.state}"]}>
@@ -1351,7 +1356,7 @@ defmodule ManifoldWeb.MailLive.Index do
             class="reader-back"
             aria-label="Back to message list"
           >
-            <.dm_mdi name="arrow-left" class="mail-icon" />
+            <.dm_icon name="ui:arrow-left" class="mail-icon" />
           </.link>
           <h2>{@conversation.subject}</h2>
         </header>
@@ -1370,31 +1375,31 @@ defmodule ManifoldWeb.MailLive.Index do
               <div class="message-actions">
                 <.mail_action
                   label="Reply"
-                  icon="reply"
+                  icon="ui:reply"
                   event="reply"
                   entry_id={message.id}
                 />
                 <.mail_action
                   label="Reply all"
-                  icon="reply-all"
+                  icon="ui:reply-all"
                   event="reply-all"
                   entry_id={message.id}
                 />
                 <.mail_action
                   label="Forward"
-                  icon="forward"
+                  icon="ui:forward"
                   event="forward"
                   entry_id={message.id}
                 />
                 <.mail_action
                   label={if message.read, do: "Mark unread", else: "Mark read"}
-                  icon={if message.read, do: "email-outline", else: "email-open-outline"}
+                  icon={if message.read, do: "ui:mail", else: "ui:mail-open"}
                   event={if message.read, do: "mark-unread", else: "mark-read"}
                   entry_id={message.entry_id}
                 />
                 <.mail_action
                   label={if message.starred, do: "Remove star", else: "Star"}
-                  icon={if message.starred, do: "star", else: "star-outline"}
+                  icon="ui:star"
                   event={if message.starred, do: "unstar", else: "star"}
                   entry_id={message.entry_id}
                   active={message.starred}
@@ -1402,21 +1407,21 @@ defmodule ManifoldWeb.MailLive.Index do
                 <.mail_action
                   :if={@folder.kind != "archive"}
                   label="Archive"
-                  icon="archive-arrow-down-outline"
+                  icon="ui:archive"
                   event="archive"
                   entry_id={message.entry_id}
                 />
                 <.mail_action
                   :if={@folder.kind != "trash"}
                   label="Move to trash"
-                  icon="trash-can-outline"
+                  icon="ui:trash"
                   event="trash"
                   entry_id={message.entry_id}
                 />
                 <.mail_action
                   :if={@folder.kind in ["archive", "trash"]}
                   label="Restore"
-                  icon="restore"
+                  icon="ui:archive-restore"
                   event="restore"
                   entry_id={message.entry_id}
                 />
@@ -1441,12 +1446,12 @@ defmodule ManifoldWeb.MailLive.Index do
                 href={~p"/mailboxes/#{@mailbox.id}/attachments/#{attachment.id}"}
                 class="attachment-link"
               >
-                <.dm_mdi name="paperclip" class="mail-icon" />
+                <.dm_icon name="ui:attachment" class="mail-icon" />
                 <span>
                   <strong>{attachment.filename}</strong>
                   <small>{attachment.media_type} · {format_size(attachment.size)}</small>
                 </span>
-                <.dm_mdi name="download" class="mail-icon" />
+                <.dm_icon name="ui:download" class="mail-icon" />
               </a>
             </div>
           </article>
@@ -1461,7 +1466,7 @@ defmodule ManifoldWeb.MailLive.Index do
         }
         class="reader-placeholder"
       >
-        <.dm_mdi name="email-open-outline" class="empty-icon" />
+        <.dm_icon name="ui:mail-open" class="empty-icon" />
         <p>
           {case @mail_view do
             :drafts -> "Select a draft to edit it"

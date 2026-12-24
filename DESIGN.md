@@ -135,7 +135,7 @@ Prefer `dm_*` components from `duskmoon_phoenix` when one exists.
 |---------|---------|
 | Appbar | `<.dm_appbar class="appbar-primary appbar-sticky">` |
 | Theme | `<.dm_segment_control phx-hook="ThemePreference" phx-update="ignore" />` with System / Light / Dark items |
-| Icons | `<.dm_mdi …>` — inherit `currentColor` |
+| Icons | Use Duskmoon originals such as `<.dm_icon name="ui:inbox" />` with `currentColor` |
 | Buttons | `dm_btn` variants: `primary` / `secondary` / `ghost` / `outline` / `error` |
 | Cards / panels | `surface-container` + `outline-variant` border |
 | Tables | `surface-container` body, `surface-container-high` header, `on-surface` text |
@@ -144,6 +144,17 @@ Prefer `dm_*` components from `duskmoon_phoenix` when one exists.
 | Mail sidebar | `secondary` / `secondary-content` (or project `.webmail` token mapping equivalent) |
 | Mail list / detail | `surface-container` panes; selected row `primary-container` / `on-primary-container` |
 | Compose / Send | `primary` / `primary-content` |
+
+### Icons
+
+Use canonical IDs from the [Duskmoon icon catalog](https://duskmoon-dev.github.io/design/icons/).
+Keep the accessible name on the control for decorative icons. Request missing
+artwork in [Duskmoon Design](https://github.com/duskmoon-dev/design/issues)
+and avoid third-party icon sets and compatibility renderers.
+
+[Duskmoon UI icons](https://github.com/duskmoon-dev/design/tree/main/icons/ui)
+by Duskmoon design / OpenAI are licensed under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
 ### Mail HTML body
 

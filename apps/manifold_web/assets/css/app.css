@@ -677,8 +677,8 @@ code {
   outline: none;
 }
 
-.settings-action el-dm-mdi,
-.settings-icon-button el-dm-mdi {
+.settings-action svg[data-icon],
+.settings-icon-button svg[data-icon] {
   width: 18px;
   height: 18px;
 }
@@ -922,7 +922,7 @@ code {
   outline-offset: 2px;
 }
 
-.add-account-choice el-dm-mdi {
+.add-account-choice svg[data-icon] {
   width: 26px;
   height: 26px;
   flex: none;
